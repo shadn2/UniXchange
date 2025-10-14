@@ -9,12 +9,12 @@
 
 |                     |                   |
 |---------------------|-------------------|
-|Project Title:       | xxxxxx            |
-|Student 1 Name:      | xxxxxx            |
-|Student 1 ID:        | xxxxxx            |
-|Student 2 Name:      | xxxxxx            |
-|Student 2 ID:        | xxxxxx            |
-|Project Supervisor:  | xxxxxx            |
+|Project Title:       | UniXchange        |
+|Student 1 Name:      | Aalif Mostofa     |
+|Student 1 ID:        | 22372531          |
+|Student 2 Name:      | Nabeel Khader Shad|
+|Student 2 ID:        | 22100288          |
+|Project Supervisor:  | Darragh O'brien    |
 
 > Ensure that the Supervisor formally agrees to supervise your project; this is only recognised once the
 > Supervisor assigns herself/himself via the project Dashboard.
@@ -33,7 +33,10 @@
 
 ### Introduction
 
-> Describe the general area covered by the project.
+Students already trade second-hand items and event tickets around campus, but activity is scattered across informal Facebook or WhatsApp groups and public classifieds. Those channels lack student verification, consistent safety cues for in-person exchanges, meaningful reputation, and clear moderation paths. The result is friction (hard to find relevant items), uneven trust (scams or no-shows), and avoidable admin effort for societies when reselling tickets.
+
+__UniXchange__ addresses this by providing a campus-only marketplace for __verified students__.<br>
+ The app focuses on: fast discovery of listings, real-time chat between buyer and seller, a reservation flow that nudges users to safe on-campus meet-up points and post-exchange ratings to build reputation within the student community. By design, payments are out of scope this year to reduce compliance risk and keep the project focused on the core engineering challenges (real-time messaging, search, moderation, and reliability). A stretch goal adds ticket resale with single-use signed QR codes that are marked “used” at the door.Planned extensions include ticket transfer using single-use signed QR, calendar nudges for reservations, and optional AI price hints—added only after the core experience is solid.
 
 ### Outline
 
