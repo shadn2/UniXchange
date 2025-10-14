@@ -56,8 +56,7 @@ The plan is to build a mobile app called __UniXchange__. It will:
 
 ### Background
 
-> Where did the ideas come from?
-
+The idea for UniXchange came from everyday campus life. We kept seeing classmates buy and sell books, calculators, small electronics and society tickets through scattered Facebook and WhatsApp groups. That worked, but it was messy: posts were buried, there was no easy way to gauge trust, and arranging safe meet-ups on campus took a lot of back-and-forth. Society events added another pain point: last-minute ticket resales and the occasional duplicate at the door.
 ### Achievements
 
 > What functions will the project provide? Who will the users be?
