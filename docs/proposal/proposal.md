@@ -36,11 +36,23 @@
 Students already trade second-hand items and event tickets around campus, but activity is scattered across informal Facebook or WhatsApp groups and public classifieds. Those channels lack student verification, consistent safety cues for in-person exchanges, meaningful reputation, and clear moderation paths. The result is friction (hard to find relevant items), uneven trust (scams or no-shows), and avoidable admin effort for societies when reselling tickets.
 
 __UniXchange__ addresses this by providing a campus-only marketplace for __verified students__.<br>
- The app focuses on: fast discovery of listings, real-time chat between buyer and seller, a reservation flow that nudges users to safe on-campus meet-up points and post-exchange ratings to build reputation within the student community. By design, payments are out of scope this year to reduce compliance risk and keep the project focused on the core engineering challenges (real-time messaging, search, moderation, and reliability). A stretch goal adds ticket resale with single-use signed QR codes that are marked “used” at the door.Planned extensions include ticket transfer using single-use signed QR, calendar nudges for reservations, and optional AI price hints—added only after the core experience is solid.
+ The app focuses on: fast discovery of listings, real-time chat between buyer and seller, a reservation flow that nudges users to safe on-campus meet-up points and post-exchange ratings to build reputation within the student community.
 
 ### Outline
 
-> Outline the proposed project.
+__Goal:__ A campus-only marketplace for verified students to list items, find them quickly, chat, reserve on-campus meet-ups, confirm exchanges, and rate each other.
+
+The plan is to build a mobile app called __UniXchange__. It will:
+
+- Verify students with a university email or SSO.
+- Let sellers post listings with photos, price, and campus pick-up.
+- Let buyers search and filter listings and view seller reputation.
+- Provide real-time chat between buyer and seller.
+- Offer a simple reservation flow with suggested on-campus meet-up spots and an expiry timer.
+- Let both parties confirm the exchange and leave a short rating.
+- Include a report button everywhere; reports go to a small admin review queue.
+- *(If time allows)* add ticket transfer using a single-use signed QR, plus a tiny scanner app.
+
 
 ### Background
 
