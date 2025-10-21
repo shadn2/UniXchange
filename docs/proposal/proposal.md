@@ -56,10 +56,25 @@ The plan is to build a mobile app called __UniXchange__. It will:
 
 ### Background
 
-The idea for UniXchange came from everyday campus life. We kept seeing classmates buy and sell books, calculators, small electronics and society tickets through scattered Facebook and WhatsApp groups. That worked, but it was messy: posts were buried, there was no easy way to gauge trust, and arranging safe meet-ups on campus took a lot of back-and-forth. Society events added another pain point: last-minute ticket resales and the occasional duplicate at the door.
+The idea for UniXchange came from everyday campus life. We kept seeing classmates buy and sell books, calculators, small electronics and society tickets through scattered Facebook and WhatsApp groups. That worked, but it was messy: posts were buried, there was no easy way to gauge trust, and arranging safe meet-ups on campus took a lot of back-and-forth. Society events added another pain point: last-minute ticket resales and the occasional duplicate at the door.people wanted something student-only, simple, and geared to on-campus handovers. We also looked at existing student buy/sell groups at other universities and noted how much moderation and “meet in public” reminders they relied on. Altogether, those observations shaped the concept of a focused, campus-verified marketplace with quick discovery, built-in meet-up cues, and basic reputation so that trust can grow within the student community.
 ### Achievements
 
-> What functions will the project provide? Who will the users be?
+Functions the system will provide:
+- **Student verification:** sign in with university email/SSO; visible “verified” status.
+- **Listings:** create/edit/close listings with photos, price, category, campus pick-up.
+- **Search & browse:** keyword + filters; show seller reputation on results and profiles.
+- **Real-time chat:** listing-scoped threads with delivery/read and safe-meet tips.
+- **Reservations:** propose time + suggested on-campus location; auto-expiry + reminders.
+- **Confirm & rate:** both parties confirm exchange; 1–5 star rating with short comment.
+
+**Additional features (time-permitting):**
+- **Ticket transfer:** single-use signed QR; scanner validates once and marks “used”.
+- **Calendar nudge:** add reservation to calendar.
+- **AI price hint:** scan the posted item and give an estimate of what the items price range might be.
+
+**Users:**
+- **Students (buyers and sellers)** — primary users.
+- **Admin reviewer** — handles reports and disputes.
 
 ### Justification
 
