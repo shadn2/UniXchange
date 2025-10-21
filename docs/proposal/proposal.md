@@ -94,21 +94,32 @@ Students already trade books, electronics, and tickets on campus, but activity i
 
 ### Programming language(s)
 
-Frontend: TypeScript (used with React Native + Expo)
+**Frontend:** TypeScript (used with React Native + Expo)
 
-Backend: JavaScript (Node.js + Express) or Python (FastAPI, if chosen)
+**Backend:** JavaScript (Node.js + Express) or Python (FastAPI, if chosen)
 
-Database: SQL (PostgreSQL dialect)
+**Database:** SQL (PostgreSQL dialect)
 
-Realtime: WebSocket (via Socket.IO if Node, or FastAPI WebSocket endpoints if Python)
+**Realtime:** WebSocket (via Socket.IO if Node, or FastAPI WebSocket endpoints if Python)
 
-Testing: JavaScript/TypeScript (Jest, React Testing Library, Maestro)
+**Testing:** JavaScript/TypeScript (Jest, React Testing Library, Maestro)
 
-IaC/DevOps: YAML (for GitLab CI/CD), Terraform (optional)
+**IaC/DevOps:** YAML (for GitLab CI/CD), Terraform (optional)
 
 ### Programming tools / Tech stack
 
-> Describe the compiler, database, web server, etc., and any other software tools you plan to use.
+| Layer                     | Tool / Framework                                    | Purpose                                                                                 |
+| -------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| **Frontend (Mobile App)**  | React Native (Expo Managed Workflow)                | Cross-platform app for iOS and Android; supports camera, media, and QR scanning easily. |
+|                            | Expo Go / EAS Update                                | Rapid iteration & OTA updates for testing.                                              |
+| **Backend (API)**          | Node.js + Express *or* FastAPI                      | Handles listings, users, chat, reservations, and ratings.                               |
+| **Database**               | PostgreSQL                                          | Stores users, listings, chats, ratings, etc.                                            |
+| **Cache / Realtime**       | Redis + Socket.IO (Node)                            | Redis for chat presence and Socket.IO for realtime communication.                       |
+| **Media Storage**          | AWS S3-compatible storage                           | Secure upload and retrieval of listing images.                                          |
+| **Testing**                | Jest, React Testing Library, Maestro, k6, OWASP ZAP | Covers unit, integration, system, load, and security testing.                           |
+| **CI/CD**                  | GitLab                                              | Automated linting, builds, tests, and deploys to staging.                               |
+| **Infrastructure / IaC**   | Docker Compose (local), Terraform (optional)        | For consistent dev and deployment environments.                                         |
+
 
 ### Hardware
 
