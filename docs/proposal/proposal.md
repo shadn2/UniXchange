@@ -1,10 +1,5 @@
 # School of Computing &mdash; Year 4 Project Proposal Form
 
-> Edit (then commit and push) this document to complete your proposal form.
-> Make use of figures / diagrams where appropriate.
->
-> Do not rename this file.
-
 ## SECTION A
 
 |                     |                   |
@@ -16,24 +11,11 @@
 |Student 2 ID:        | 22100288          |
 |Project Supervisor:  | Darragh O'brien    |
 
-> Ensure that the Supervisor formally agrees to supervise your project; this is only recognised once the
-> Supervisor assigns herself/himself via the project Dashboard.
->
-> Project proposals without an assigned
-> Supervisor will not be accepted for presentation to the Approval Panel.
-
 ## SECTION B
-
-> Guidance: This document is expected to be approximately 3 pages in length, but it can exceed this page limit.
-> It is also permissible to carry forward content from this proposal to your later documents (e.g. functional
-> specification) as appropriate.
->
-> Your proposal must include *at least* the following sections.
-
 
 ### Introduction
 
-Students already trade second-hand items and event tickets around campus, but activity is scattered across informal Facebook or WhatsApp groups and public classifieds. Those channels lack student verification, consistent safety cues for in-person exchanges, meaningful reputation, and clear moderation paths. The result is friction (hard to find relevant items), uneven trust (scams or no-shows), and avoidable admin effort for societies when reselling tickets.
+Students already trade second-hand items and event tickets around campus, but activity is scattered across informal Facebook or WhatsApp groups. Those channels lack student verification, consistent safety cues for in-person exchanges, meaningful reputation, and clear moderation paths. The result is friction (hard to find relevant items), uneven trust (scams or no-shows), and avoidable admin effort for societies when reselling tickets.
 
 __UniXchange__ addresses this by providing a campus-only marketplace for __verified students__.<br>
  The app focuses on: fast discovery of listings, real-time chat between buyer and seller, a reservation flow that nudges users to safe on-campus meet-up points and post-exchange ratings to build reputation within the student community.
@@ -51,7 +33,8 @@ The plan is to build a mobile app called __UniXchange__. It will:
 - Offer a simple reservation flow with suggested on-campus meet-up spots and an expiry timer.
 - Let both parties confirm the exchange and leave a short rating.
 - Include a report button everywhere; reports go to a small admin review queue.
-- *(If time allows)* add ticket transfer using a single-use signed QR, plus a tiny scanner app.
+- *(If time allows)* add ticket transfer using a single-use signed QR.
+- *(If time allows)* add a price estimating Ai that suggests the seller on how much the item may be worth.
 
 
 ### Background
@@ -148,7 +131,7 @@ No dedicated hardware is required beyond standard development machines.
 
 | Role               | Student              | Responsibilities                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Frontend & UX**  | *Student 1 (Nabeel)* | - Build the entire **React Native Expo app**: sign-in, listing creation, search, profile, chat, reservations, and rating.<br>- Integrate real-time chat with Socket.IO.<br>- Implement client-side validation and error handling.<br>- Ensure accessibility (a11y) and responsive layout.<br>- Write unit/E2E tests using Jest, React Testing Library, and Maestro.<br>- Manage UI/UX flow consistency and user experience.          |
+| **Frontend & UX**  | *Student 1* | - Build the entire **React Native Expo app**: sign-in, listing creation, search, profile, chat, reservations, and rating.<br>- Integrate real-time chat with Socket.IO.<br>- Implement client-side validation and error handling.<br>- Ensure accessibility (a11y) and responsive layout.<br>- Write unit/E2E tests using Jest, React Testing Library, and Maestro.<br>- Manage UI/UX flow consistency and user experience.          |
 | **Backend & Data** | *Student 2*          | - Build **API** using Node.js/Express or FastAPI.<br>- Design database schema (PostgreSQL).<br>- Implement authentication, rate limiting, and authorization middleware.<br>- Handle image uploads, signed URLs, and moderation APIs.<br>- Implement real-time chat and Redis-based presence system.<br>- Write backend tests (Jest/Pytest + Testcontainers).<br>- Set up GitLab CI/CD and deployment (Docker + staging environment). |
 
 
@@ -161,7 +144,6 @@ No dedicated hardware is required beyond standard development machines.
 | GDPR non-compliance (no lawful basis/retention map) | Medium | High | Draft DPIA early; document lawful bases; data-flow map; retention/deletion policy; supervisor sign-off. |
 | WebSocket instability on mobile networks | Medium | Medium | Heartbeats + auto-reconnect; message ack/retry; queue unsent msgs; test with k6 and throttled networks. |
 | Image upload abuse (malware, huge files, EXIF leaks) | Medium | High | Allow-list types; server-side type sniff; strip metadata; size/dimension caps; AV scan; store via signed URLs; transform to safe formats. |
-| Broken access control (IDOR to chats/listings) | Low | High | Per-record ownership checks; RBAC; integration tests for authz; CI policy tests. |
 | Data breach / PII exposure | Low | High | Data minimisation (no plaintext emails in app DB); TLS everywhere; secrets in vault; backups encrypted; least privilege; incident plan. |
 | Moderation errors (false negatives/positives) | Medium | Medium | Risk scores → “hold for review”; clear rules; audit trail; appeal path; periodic sample reviews. |
 | Ticket resale compliance for designated events | Medium | High | Store face value; enforce cap where required; clear notices; audit logs; disable resale for flagged events/venues if uncertain. |
