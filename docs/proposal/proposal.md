@@ -78,7 +78,19 @@ Functions the system will provide:
 
 ### Justification
 
-> Why/when/where/how will it be useful?
+Students already trade books, electronics, and tickets on campus, but activity is split across informal groups with little verification, weak safety cues, and no clear dispute path. This creates friction (hard to find items), uneven trust (no-shows, scams), and extra effort for societies during ticket resales.
+
+**Why UniXchange is useful**
+- **Reduces friction:** one place to list and find items with campus-relevant filters.
+- **Improves trust:** verified student access and post-exchange ratings build local reputation.
+- **Safer meet-ups:** reservation flow nudges users to known on-campus locations; reminders reduce no-shows.
+- **Accountability:** report → admin review with an audit trail supports fair outcomes.
+- **Ethics by design:** minimal personal data; **no payments** this year to keep compliance simple.
+
+**When and where it helps**
+- Start/end of semester textbook cycles and routine small electronics trades.
+- Society events with last-minute ticket transfers.
+- Day-to-day campus handovers that need quick coordination and clear cues.
 
 ### Programming language(s)
 
@@ -90,7 +102,7 @@ Functions the system will provide:
 
 ### Hardware
 
-> Describe any non-standard hardware components which will be required.
+N/A
 
 ### Learning Challenges
 
@@ -128,13 +140,4 @@ Functions the system will provide:
 
 > *Student 2 should complete this section.*
 
-## Example
-
-> Example: Here's how you can include images in markdown documents...
-
-<!-- Basically, just use HTML! -->
-
-<p align="center">
-  <img src="./res/cat.png" width="300px">
-</p>
 
