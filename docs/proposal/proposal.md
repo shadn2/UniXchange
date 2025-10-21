@@ -94,7 +94,17 @@ Students already trade books, electronics, and tickets on campus, but activity i
 
 ### Programming language(s)
 
-> List the proposed language(s) to be used.
+Frontend: TypeScript (used with React Native + Expo)
+
+Backend: JavaScript (Node.js + Express) or Python (FastAPI, if chosen)
+
+Database: SQL (PostgreSQL dialect)
+
+Realtime: WebSocket (via Socket.IO if Node, or FastAPI WebSocket endpoints if Python)
+
+Testing: JavaScript/TypeScript (Jest, React Testing Library, Maestro)
+
+IaC/DevOps: YAML (for GitLab CI/CD), Terraform (optional)
 
 ### Programming tools / Tech stack
 
