@@ -138,10 +138,9 @@ N/A
 
 #### Student 1
 
-> *Student 1 should complete this section.*
+I’m taking frontend and UX. I’ll build the Expo/React Native app end-to-end: sign-in/verification, create listing with photos, search/filters, listing page, chat, reservations, confirm + rate, profile. I’ll keep it smooth and tested (Jest + RTL, Maestro E2E).
 
 #### Student 2
 
-> *Student 2 should complete this section.*
-
+I’m taking backend and data. I’ll pick the API stack (Node or FastAPI) and ship the endpoints, auth/verification, rate limits, and roles. I’ll design the Postgres schema (listings, chat, reservations, ratings), use Redis for sessions/presence, and run Socket.IO for realtime.
 
