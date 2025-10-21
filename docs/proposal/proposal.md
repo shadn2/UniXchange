@@ -118,19 +118,23 @@ N/A
 
 
 ### Risk Register
-
-> You are to complete a risk register to demonstrate how you will account for the potential risks (i.e. something going wrong) when youa re working on your proiject. 
-> The purpose of a risk register is to identify potential issues beforehand and plan mitigation strategies to ensure the success of the project. 
-> The reisks are different for each project by some examples include 
-
-> if you are using physical components (e..g sensors), what happens if they never arrive, or if they break, or if they are not suitable?
-> if you are creating an AI/ML method , what happens if there is no suitable training data, or if the model performs poorly after training? 
-
 | Description | Likelyhood | Severity | Mitigation |
 |-------------|------------|----------|------------|
-|             |            |          |            |
-|             |            |          |            |
-|             |            |          |            |
+| Scope creep (too many features; time lost) | Medium | High | Lock MVP (list → search → chat → reserve → confirm → rate); put extras behind feature flags; weekly scope check with supervisor. |
+| Expo/React Native module gaps (camera/QR, push) | Medium | Medium | Prove scanner POC in Week 1; prefer Expo-supported libs; if blocked, switch to Expo Prebuild at M2 with a minimal config plugin. |
+| GDPR non-compliance (no lawful basis/retention map) | Medium | High | Draft DPIA early; document lawful bases; data-flow map; retention/deletion policy; supervisor sign-off. |
+| WebSocket instability on mobile networks | Medium | Medium | Heartbeats + auto-reconnect; message ack/retry; queue unsent msgs; test with k6 and throttled networks. |
+| Image upload abuse (malware, huge files, EXIF leaks) | Medium | High | Allow-list types; server-side type sniff; strip metadata; size/dimension caps; AV scan; store via signed URLs; transform to safe formats. |
+| Broken access control (IDOR to chats/listings) | Low | High | Per-record ownership checks; RBAC; integration tests for authz; CI policy tests. |
+| Data breach / PII exposure | Low | High | Data minimisation (no plaintext emails in app DB); TLS everywhere; secrets in vault; backups encrypted; least privilege; incident plan. |
+| Moderation errors (false negatives/positives) | Medium | Medium | Risk scores → “hold for review”; clear rules; audit trail; appeal path; periodic sample reviews. |
+| Ticket resale compliance for designated events | Medium | High | Store face value; enforce cap where required; clear notices; audit logs; disable resale for flagged events/venues if uncertain. |
+| Clock drift / offline scan issues for QR tickets | Medium | Medium | Short token lifetime; verify “used” flag server-side on first connectivity; NTP sync on scanner; allow grace window. |
+| Search quality| Medium | Medium | Start with Postgres FTS; measure latency/relevance; switch to Typesense/Meilisearch if p95 > target. |
+| Object storage outage | Low | Medium | Local fallback cache for thumbnails; graceful degradation (hide images but keep text); retry with backoff. |
+| Accessibility/UD (contrast, tap size, labels) | Medium | Medium | Follow Universal Design checklist; run automated a11y checks; manual test with screen reader; large tap targets. |
+
+
 
 #### Student 1
 
