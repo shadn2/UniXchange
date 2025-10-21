@@ -123,19 +123,34 @@ Students already trade books, electronics, and tickets on campus, but activity i
 
 ### Hardware
 
-N/A
+No dedicated hardware is required beyond standard development machines.
+
+- Each team member will use a laptop/PC with Android Studio Emulator or Expo Go for testing.
+
+- Optional mobile device (Android/iPhone) for real-device testing of camera and QR scanning.
+
+- Server hosting (e.g., AWS, Render, or DigitalOcean) for staging the backend and database.(Optional)
 
 ### Learning Challenges
 
-> List the main new things (technologies, languages, tools, etc) that you will have to learn.
+| Challenge                                           | Description                                                                                         |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Learning React Native + Expo**                    | Grasping React Native’s component model, navigation, and Expo’s workflow for mobile features.       |
+| **Realtime communication (Socket.IO / WebSockets)** | Building reliable, low-latency chat with message delivery over mobile networks.                     |
+| **Redis and chat presence**                         | Managing user presence and scaling realtime connections efficiently.                                |
+| **Security and privacy (GDPR)**                     | Applying proper access control, encryption, and data retention practices.                           |
+| **Image handling and moderation**                   | Validating and moderating uploaded media (e.g. file type checks, metadata stripping).              |
+| **Performance optimization**                        | Keeping chat, search, and API responses fast under campus or low-bandwidth conditions.              |
+| **(Optional) QR Ticketing and AI price hint**       | Using JWTs for QR-based access and experimenting with AI models for price or value suggestions.     |
+
 
 ### Breakdown of work
 
-> Clearly identify who will undertake which parts of the project.
->
-> It must be clear from the explanation of this breakdown of work both that each student is responsible for
-> separate, clearly-defined tasks, and that those responsibilities substantially cover all of the work required
-> for the project.
+| Role               | Student              | Responsibilities                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Frontend & UX**  | *Student 1 (Nabeel)* | - Build the entire **React Native Expo app**: sign-in, listing creation, search, profile, chat, reservations, and rating.<br>- Integrate real-time chat with Socket.IO.<br>- Implement client-side validation and error handling.<br>- Ensure accessibility (a11y) and responsive layout.<br>- Write unit/E2E tests using Jest, React Testing Library, and Maestro.<br>- Manage UI/UX flow consistency and user experience.          |
+| **Backend & Data** | *Student 2*          | - Build **API** using Node.js/Express or FastAPI.<br>- Design database schema (PostgreSQL).<br>- Implement authentication, rate limiting, and authorization middleware.<br>- Handle image uploads, signed URLs, and moderation APIs.<br>- Implement real-time chat and Redis-based presence system.<br>- Write backend tests (Jest/Pytest + Testcontainers).<br>- Set up GitLab CI/CD and deployment (Docker + staging environment). |
+
 
 
 ### Risk Register
