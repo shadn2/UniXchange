@@ -6,7 +6,9 @@ A table of contents with page numbers indicated for all sections and headings sh
 ## 1. Introduction
 
 ### 1.1 Overview
-Provides a brief overview of the system or product to be developed. It should include a description of the need for the system, briefly describe its functions and explain how it will work with other systems if appropriate.
+UniXchange is a campus only marketplace for verified students. It addresses a simple need that current informal channels do not meet. Students already buy and sell books, electronics and society tickets, but activity is scattered, trust is uneven and arranging safe meet ups takes effort. UniXchange puts everything in one place with student verification, clear safety cues and light moderation so trading is faster, safer and easier.
+
+At a high level the app lets a verified student create a listing with photos and a price, search and filter items, chat in real time with another student, reserve a meet up on campus and confirm the exchange with a short rating. An always visible report option supports quick escalation to an admin reviewer when something looks wrong. Payments are out of scope for this year so the project can focus on core engineering tasks such as real time messaging, search quality, reliability and basic dispute handling.
 
 ### 1.2 Business Context
 Provides an overview of the business organization sponsoring the development of this system or product or in which the system or product will or could be deployed. (Note: may not be applicable to all projects.)
