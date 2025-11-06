@@ -13,3 +13,193 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model User {
+  id                String   @id @default(uuid())
+  email             String   @unique
+  verified          Boolean  @default(false)
+  fullName          String
+  profileImageUrl   String?
+  reputationScore   Decimal  @default(0) @db.Decimal(3, 2)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  listings          Listing[]
+  sellerChats       Chat[]    @relation("SellerChats")
+  buyerChats        Chat[]    @relation("BuyerChats")
+  sentMessages      Message[]
+  sellerReservations Reservation[] @relation("SellerReservations")
+  buyerReservations  Reservation[] @relation("BuyerReservations")
+  givenRatings      Rating[]  @relation("RaterRatings")
+  receivedRatings   Rating[]  @relation("RatedUserRatings")
+  reportsMade       Report[]  @relation("ReporterReports")
+  reportsReceived   Report[]  @relation("ReportedUserReports")
+
+  @@map("users")
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  description String?
+  createdAt   DateTime  @default(now())
+  
+  listings    Listing[]
+
+  @@map("categories")
+}
+
+model Listing {
+  id              String   @id @default(uuid())
+  title           String
+  description     String
+  price           Decimal  @db.Decimal(10, 2)
+  status          ListingStatus @default(ACTIVE)
+  images          String[] // Array of image URLs
+  campusLocation  String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  sellerId        String
+  seller          User     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  
+  categoryId      String
+  category        Category @relation(fields: [categoryId], references: [id])
+  
+  chats           Chat[]
+  reservations    Reservation[]
+  reports         Report[]
+
+  @@index([sellerId])
+  @@index([categoryId])
+  @@index([status])
+  @@map("listings")
+}
+
+model Chat {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  
+  listingId   String
+  listing     Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  
+  buyerId     String
+  buyer       User      @relation("BuyerChats", fields: [buyerId], references: [id], onDelete: Cascade)
+  
+  sellerId    String
+  seller      User      @relation("SellerChats", fields: [sellerId], references: [id], onDelete: Cascade)
+  
+  messages    Message[]
+
+  @@unique([listingId, buyerId])
+  @@index([buyerId])
+  @@index([sellerId])
+  @@map("chats")
+}
+
+model Message {
+  id          String   @id @default(uuid())
+  content     String
+  read        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  
+  chatId      String
+  chat        Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  
+  senderId    String
+  sender      User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([chatId])
+  @@index([senderId])
+  @@map("messages")
+}
+
+model Reservation {
+  id              String            @id @default(uuid())
+  meetingTime     DateTime
+  meetingLocation String
+  status          ReservationStatus @default(PENDING)
+  expiresAt       DateTime
+  createdAt       DateTime          @default(now())
+  
+  listingId       String
+  listing         Listing           @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  
+  buyerId         String
+  buyer           User              @relation("BuyerReservations", fields: [buyerId], references: [id], onDelete: Cascade)
+  
+  sellerId        String
+  seller          User              @relation("SellerReservations", fields: [sellerId], references: [id], onDelete: Cascade)
+  
+  ratings         Rating[]
+
+  @@index([listingId])
+  @@index([buyerId])
+  @@index([sellerId])
+  @@map("reservations")
+}
+
+model Rating {
+  id              String   @id @default(uuid())
+  score           Int      // 1-5
+  comment         String?
+  createdAt       DateTime @default(now())
+  
+  reservationId   String
+  reservation     Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  
+  raterId         String
+  rater           User     @relation("RaterRatings", fields: [raterId], references: [id], onDelete: Cascade)
+  
+  ratedUserId     String
+  ratedUser       User     @relation("RatedUserRatings", fields: [ratedUserId], references: [id], onDelete: Cascade)
+
+  @@unique([reservationId, raterId])
+  @@index([ratedUserId])
+  @@map("ratings")
+}
+
+model Report {
+  id              String       @id @default(uuid())
+  reason          String
+  status          ReportStatus @default(PENDING)
+  adminNotes      String?
+  createdAt       DateTime     @default(now())
+  
+  reporterId      String
+  reporter        User         @relation("ReporterReports", fields: [reporterId], references: [id], onDelete: Cascade)
+  
+  reportedUserId  String?
+  reportedUser    User?        @relation("ReportedUserReports", fields: [reportedUserId], references: [id], onDelete: SetNull)
+  
+  listingId       String?
+  listing         Listing?     @relation(fields: [listingId], references: [id], onDelete: SetNull)
+
+  @@index([reporterId])
+  @@index([reportedUserId])
+  @@index([status])
+  @@map("reports")
+}
+
+enum ListingStatus {
+  ACTIVE
+  RESERVED
+  SOLD
+  CLOSED
+}
+
+enum ReservationStatus {
+  PENDING
+  ACCEPTED
+  COMPLETED
+  EXPIRED
+  CANCELLED
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWING
+  RESOLVED
+  DISMISSED
+}
