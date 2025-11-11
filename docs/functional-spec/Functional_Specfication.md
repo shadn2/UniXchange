@@ -19,90 +19,180 @@ Define any technical terms used in this document. Only include those with which 
 ## 2. General Description
 
 ### 2.1 Product or System Functions
-
+UniXchange provides the following core functions to enable a safe, campus-only marketplace:
 #### 2.1.1 Student verification
-**Purpose:** admit only active students.  
-**User actions:** enter university email, receive a one time code, submit code.  
-**System behaviour:** check domain allow list, issue and store OTP in Redis with short expiry, verify code once, create or update user, set verified flag, show Verified badge.  
+
+|                     |                   |
+|---------------------|-------------------|
+|Purpose              | admit only active students.         |
+|User actions         | enter university email, receive a one time code, submit   code        |
+|System behaviour         | check domain allow list, issue and store OTP in Redis with short expiry, verify code once, create or update user, set verified flag, show Verified badge.  |      
 
 #### 2.1.2 User profiles
-**Purpose:** give basic identity and trust signals.  
-**User actions:** view profile, edit avatar and about.  
-**System behaviour:** return minimal fields name, avatar url, join date, verification state, reputation.  
+
+|                     |                   |
+|---------------------|-------------------|
+|Purpose              | give basic identity and trust signals. |
+|User actions         | view profile; edit avatar and about. |
+|System behaviour     | return minimal fields: name, avatar_url, join_date, verification_state, reputation_score. |
 
 #### 2.1.3 Create and manage listings
-**Purpose:** publish items for campus pickup.  
-**User actions:** create edit pause close listing, upload photos.  
-**System behaviour:** generate signed upload urls, validate content type and size, run light text and image checks, index listing for search, set status draft active paused closed.  
+
+|                     |                   |
+|---------------------|-------------------|
+|Purpose              | publish items for campus pickup. |
+|User actions         | create, edit, pause, close listing; upload photos. |
+|System behaviour     | generate signed upload URLs; validate content type & size; run light text/image checks; index listing for search; set status (draft/active/paused/closed). |
 
 #### 2.1.4 Search and discovery
-**Purpose:** help buyers find relevant items fast.  
-**User actions:** search by keywords and filters category, price range, newest, campus area.  
-**System behaviour:** full text search in Postgres with ranking and pagination, cache hot queries, return cards with photo and reputation badge.  
+
+|                     |                   |
+|---------------------|-------------------|
+|Purpose              | help buyers find relevant items fast. |
+|User actions         | search by keywords; apply filters (category, price range, newest, campus area). |
+|System behaviour     | full-text search (Postgres) with ranking & pagination; cache hot queries; return cards with photo + reputation badge. |
 
 #### 2.1.5 Real time chat and notifications
-**Purpose:** enable safe negotiation inside the app.  
-**User actions:** open listing chat, send and receive messages.  
-**System behaviour:** WebSocket room per listing conversation, delivery and read receipts, typing indicators, push notifications for new messages and reminders.  
+
+|                     |                   |
+|---------------------|-------------------|
+|Purpose              | enable safe negotiation inside the app. |
+|User actions         | open listing chat; send/receive messages; read receipts. |
+|System behaviour     | WebSocket room per listing; delivery & read receipts; typing indicators; push notifications for new messages & reminders. |
 
 #### 2.1.6 Reserve meet ups
-**Purpose:** coordinate safe on campus handovers.  
-**User actions:** propose time and suggested location, accept or decline, see countdown.  
-**System behaviour:** create reservation with expiry timer, send reminders, block new offers while reserved, release on timeout.  
+
+|                     |                   |
+|---------------------|-------------------|
+|Purpose              | coordinate safe on‑campus handovers. |
+|User actions         | propose time & suggested location; accept/decline; view countdown. |
+|System behaviour     | create reservation with expiry timer; send reminders; block new offers while reserved; release on timeout. |
 
 #### 2.1.7 Confirm exchange and rate
-**Purpose:** close the loop and update reputation.  
-**User actions:** both parties press Confirm exchange, leave a short rating.  
-**System behaviour:** close listing when both confirm, handle one sided confirmations with gentle nudges, compute reputation score and update profiles.  
+
+|                     |                   |
+|---------------------|-------------------|
+|Purpose              | close the loop and update reputation. |
+|User actions         | both parties press Confirm exchange; leave a short rating/comment. |
+|System behaviour     | close listing when both confirm; nudge one‑sided confirmations; compute & update reputation score on profiles. |
 
 #### 2.1.8 Safety and reporting
-**Purpose:** reduce risk and surface bad actors.  
-**User actions:** report a listing, message, or user with a short reason and optional photo.  
-**System behaviour:** risk score and auto hide when high, queue for review, track actions and outcomes, show safety nudges in chat and reservations.
+
+|                     |                   |
+|---------------------|-------------------|
+|Purpose              | reduce risk and surface bad actors. |
+|User actions         | report a listing, message, or user (reason + optional photo). |
+|System behaviour     | calculate risk score; auto-hide/hold high‑risk items; queue for admin review; log actions & outcomes; show safety nudges. |
 
 #### 2.1.9 Admin review dashboard
-**Purpose:** resolve reports quickly and consistently.  
-**User actions:** filter queue, view context, hide or restore content, warn or suspend user.  
-**System behaviour:** enforce role based access, record every decision, export simple metrics.  
+
+|                     |                   |
+|---------------------|-------------------|
+|Purpose              | resolve reports quickly and consistently. |
+|User actions         | filter queue; view context; hide/restore content; warn/suspend user. |
+|System behaviour     | enforce role‑based access; record every decision (audit trail); export basic moderation metrics. |
 
 #### 2.1.10 Media handling
-**Purpose:** keep uploads safe and small.  
-**System behaviour:** resize images, strip metadata, validate type and dimension, store via signed urls, generate thumbnails.  
+
+|                     |                   |
+|---------------------|-------------------|
+|Purpose              | keep uploads safe and small. |
+|User actions         | upload images for listings. |
+|System behaviour     | signed upload URLs; server-side resize & thumbnail generation; strip metadata; validate type & dimensions; store securely. |
 
 #### 2.1.11 Security and privacy
-**Purpose:** protect users and comply with policy.  
-**System behaviour:** TLS everywhere, JWT access and refresh tokens, rate limiting and IP throttling, role based access, least privilege keys, data minimisation, clear retention and deletion rules.  
+
+|                     |                   |
+|---------------------|-------------------|
+|Purpose              | protect users and comply with policy. |
+|User actions         | (implicit) authenticate, request resources. |
+|System behaviour     | TLS everywhere; JWT access & refresh tokens; rate limiting & IP throttling; role‑based access; least‑privilege keys; data minimisation; retention & deletion rules. |
 
 ---
 
 ### Stretch functions subject to approval
 
 #### 2.1.12 Ticket transfer with signed QR
-**Purpose:** safe resale for society events.  
-**System behaviour:** issue ticket as short lived signed token, scan once to mark used with an atomic update and an audit event.
+
+|                     |                   |
+|---------------------|-------------------|
+|Purpose              | safe resale for society events. |
+|System behaviour     | issue ticket as short‑lived signed token; scanner validates once and atomically marks used; record audit event. |
 
 #### 2.1.13 AI price hint
-**Purpose:** guide fair pricing.  
-**System behaviour:** on listing creation suggest a price range with confidence note, never block posting.
+
+|                     |                   |
+|---------------------|-------------------|
+|Purpose              | guide fair pricing. |
+|System behaviour     | on listing creation suggest a price range with confidence note; never block posting; log suggestions for review. |
 
 #### 2.1.14 Calendar sync
-**Purpose:** reduce no shows.  
-**System behaviour:** offer Add to calendar for reservations and send reminders.
+
+|                     |                   |
+|---------------------|-------------------|
+|Purpose              | reduce no‑shows. |
+|System behaviour     | offer "Add to calendar" for reservations; send reminders via push/email. |
 
 #### 2.1.15 Society tools
-**Purpose:** support event workflows.  
-**System behaviour:** attendee export and simple attendance stats for approved society accounts.
 
+|                     |                   |
+|---------------------|-------------------|
+|Purpose              | support event workflows for approved society accounts. |
+|System behaviour     | attendee export; simple attendance stats and CSV download; role‑restricted access. |
 
-### 2.2 User Characteristics and Objectives
-Describes the features of the user community, including their expected expertise with software systems and the application domain. Explain the objectives and requirements for the system from the user's perspective. It may include a wish list of desirable characteristics, along with more feasible solutions that are in line with the business objectives.
+## 2.2 User Characteristics and Objectives
+#### 2.2.1 Primary Users
+- **Students (buyers and sellers)**  
+  - **Expertise:** Everyday mobile app users; no special technical skills expected.  
+  - **Objectives:**
+    - Find items fast with clear prices and photos
+    - Trust the other person via visible verification and ratings
+    - Arrange safe meet-ups with minimal back-and-forth
+    - Keep messages and personal info private
+  - **Key requirements:**
+    - Simple sign-in with university email
+    - Quick listing flow
+    - Search with useful filters
+    - Real-time chat and alerts
+    - Reservation with suggested campus locations
+    - Visible reputation and easy report button
 
-### 2.3 Operational Scenarios
+#### 2.2.2 Secondary Users
+- **Admin reviewer (small moderation team)**  
+  - **Expertise:** Staff or trusted students familiar with campus policies.  
+  - **Objectives:** Act on reports quickly and fairly.  
+  - **Key requirements:** Review queue with context and actions (hide, warn, suspend, restore), audit trail, low data exposure.
+
+#### 2.2.3 Accessibility and Devices
+- Works on common student phones.  
+- Readable text, large tap targets, supports screen readers.  
+- Low data usage and graceful behaviour on weak networks.
+
+#### 2.2.4 Privacy and Trust Expectations
+- Minimum personal data; verified badge without exposing emails publicly.  
+- Clear retention and deletion rules.  
+- Visible safety tips during chat and reservations.
+
+#### 2.2.5 Wish List (future, subject to approval)
+- In-app payments with Stripe Connect and dispute handling  
+- Price suggestions when creating a listing  
+- Ticket QR transfer and simple scanning tool  
+- Calendar reminders for reservations  
+- Featured spaces for campus-relevant services
+
+---
+
+#### (Future / Stretch Stakeholders – not in Year One scope)
+- **Society officers and event reps**  
+  - **Objective:** Manage last-minute ticket swaps and buyer lists with less admin.  
+  - **Needed later:** Verified-student-only access for society accounts, clear society listing categories, optional attendee exports.
+
+## 2.3 Operational Scenarios
 This section should describe a set of scenarios that illustrate, from the user's perspective, what will be experienced when utilizing the system under various situations.  
 In the article “Inquiry-Based Requirements Analysis” (IEEE Software, March 1994), scenarios are defined as follows:  
 In the broad sense, a scenario is simply a proposed specific use of the system. More specifically, a scenario is a description of one or more end-to-end transactions involving the required system and its environment. Scenarios can be documented in different ways, depending upon the level of detail needed. The simplest form is a use case, which consists merely of a short description with a number attached. More detailed forms are called scripts.
 
-### 2.4 Constraints
+## 2.4 Constraints
 Lists general constraints placed upon the design team, including speed requirements, industry protocols, hardware platforms, and so forth.
 
 ## 3. Functional Requirements
