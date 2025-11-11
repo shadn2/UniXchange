@@ -375,6 +375,14 @@ Others as appropriate.
 
 <br>
 
+#### 5.3 Sequence Diagram Reserving Meeting
+<p align="center">
+  <img src="./res/Sequence_Diagram_3.png" alt="Sequence Diagram" />
+  <em>Figure 5.3 —  Sequence Diagram Reserving Meeting </em>
+</p>
+
+<br>
+
 ## 6. Preliminary Schedule
 #### 6.1 Semester 1
 <p align="center">
@@ -417,16 +425,23 @@ Others as appropriate.
 
 <br>
 
-#### 7.1.3 - PlantUML code for [Sequence Diagram](#fig-41)
+#### 7.1.3 - PlantUML code for [Sequence Diagram For Real Time Messaging](#fig-41)
 <p align="center">
   <img src="./res/Sequence_Diagram_code1.png" alt="Sequence Diagram" />
 </p>
 
 <br>
 
-#### 7.1.4 - PlantUML code for [Sequence Diagram 2](#fig-41)
+#### 7.1.4 - PlantUML code for [Sequence Diagram For Sign + OTP](#fig-41)
 <p align="center">
   <img src="./res/Sequence_Diagram_code2.png" alt="Sequence Diagram" />
+</p>
+
+<br>
+
+#### 7.1.4 - PlantUML code for [ Sequence Diagram Reserving Meeting](#fig-41)
+<p align="center">
+  <img src="./res/Sequence_Diagram_code3.png" alt="Sequence Diagram" />
 </p>
 
 <br>
