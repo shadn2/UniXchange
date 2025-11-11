@@ -206,13 +206,34 @@ Dependencies with other requirements: describes interactions with other requirem
 Others as appropriate.
 
 ## 4. System Architecture
-This section describes a high level overview of the anticipated system architecture showing the distribution of functions across potential system modules. Architectural components that are reused or third party should be highlighted.
+
+<p align="center">
+  <img src="./res/System_Arch.png" alt="UniXchange - System Architecture" width="900" />
+  <em>Figure 4.1 — UniXchange system architecture.</em>
+</p>
+
+
 
 ## 5. High-Level Design
 This section should set out the high level design of the system. It should include one or more system models showing the relationship between system components and the system and its environment. These might be object models, DFD, and similar.
 
 ## 6. Preliminary Schedule
-This section provides an initial version of the project plan, including the major tasks to be accomplished, their interdependencies, and their tentative start and stop dates. The plan also includes information on hardware, software, and wetware resource requirements. The project plan should be accompanied by one or more PERT or GANTT charts.
+#### 6.1 Semester 1
+<p align="center">
+  <img src="./res/Gantt_Chart_Semester_1.jpg" alt="UniXchange Gantt Chart Semester 1" />
+  <em>Figure 6.1 — UniXchange Gantt Chart Semester 1.</em>
+</p>
 
+#### 6.2 Semester 2
+<p align="center">
+  <img src="./res/Gantt_Chart_Semester2.jpg" alt="UniXchange Gantt Chart Semester 2" />
+  <em>Figure 6.2 — UniXchange Gantt Chart Semester 2.</em>
+</p>
+
+#### 6.3 Project Tasks
+<p align="center">
+  <img src="./res/Gantt_Chart_Full_Details.png" alt="UniXchange tasks details" />
+  <em>Figure 6.3 — UniXchange Tasks Details.</em>
+</p>
 ## 7. Appendices
 Specifies other useful information for understanding the requirements.
