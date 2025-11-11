@@ -208,7 +208,7 @@ Others as appropriate.
 ## 4. System Architecture
 
 <p align="center">
-  <img src="./res/System_Arch.png" alt="UniXchange - System Architecture" width="900" />
+  <img src="./res/System_Arch.png" alt="UniXchange - System Architecture" />
   <em>Figure 4.1 — UniXchange system architecture.</em>
 </p>
 
@@ -224,16 +224,22 @@ This section should set out the high level design of the system. It should inclu
   <em>Figure 6.1 — UniXchange Gantt Chart Semester 1.</em>
 </p>
 
+---
+
 #### 6.2 Semester 2
 <p align="center">
   <img src="./res/Gantt_Chart_Semester2.jpg" alt="UniXchange Gantt Chart Semester 2" />
   <em>Figure 6.2 — UniXchange Gantt Chart Semester 2.</em>
 </p>
 
+---
+
 #### 6.3 Project Tasks
 <p align="center">
   <img src="./res/Gantt_Chart_Full_Details.png" alt="UniXchange tasks details" />
   <em>Figure 6.3 — UniXchange Tasks Details.</em>
 </p>
+
+
 ## 7. Appendices
 Specifies other useful information for understanding the requirements.
