@@ -193,7 +193,55 @@ In the article “Inquiry-Based Requirements Analysis” (IEEE Software, March 1
 In the broad sense, a scenario is simply a proposed specific use of the system. More specifically, a scenario is a description of one or more end-to-end transactions involving the required system and its environment. Scenarios can be documented in different ways, depending upon the level of detail needed. The simplest form is a use case, which consists merely of a short description with a number attached. More detailed forms are called scripts.
 
 ## 2.4 Constraints
-Lists general constraints placed upon the design team, including speed requirements, industry protocols, hardware platforms, and so forth.
+
+#### 2.4.1 Project Tasks
+<p align="center">
+  <img src="./res/UseCase_Diagram.png" alt="UniXchange UseCase Diagram" />
+  <em>Figure 2.4.1 — UniXchange UseCase Diagram</em>
+</p>
+
+<br>
+
+#### 2.4.2 Use Cases
+
+| Field | Details |
+|---|---|
+|USE CASE|Verify Student|
+|ACTOR|Student|
+|GOAL|Get verified status to use the app|
+|PRE-CONDITIONS|App installed; internet; student has a university email|
+|BASIC FLOW|1) Enter university email<br>2) System checks domain<br>3) System sends OTP<br>4) User enters code<br>5) System verifies and marks profile verified|
+|EXTENSIONS / VARIATIONS|Sign in with campus SSO instead of OTP|
+|EXCEPTIONS / ERRORS|Invalid domain; wrong or expired code; email service down; SSO failure|
+|ALTERNATIVE FLOW|Resend code and retry|
+
+<br>
+
+| Field | Details |
+|---|---|
+|USE CASE|Create, Edit, Close Listing|
+|ACTOR|Student (Seller)|
+|GOAL|Publish an item with photos and price and manage it|
+|PRE-CONDITIONS|Verified student; internet; signed in|
+|BASIC FLOW|1) Open create listing<br>2) Enter title, price, category, description<br>3) Add photos<br>4) Pick campus pickup<br>5) Submit — listing goes live; seller can edit or close later|
+|EXTENSIONS / VARIATIONS|Draft save; duplicate from past listing|
+|EXCEPTIONS / ERRORS|Invalid fields; image type/size blocked; storage error; network error|
+|ALTERNATIVE FLOW|Cancel and discard draft|
+
+<br>
+
+| Field | Details |
+|---|---|
+|USE CASE|Search and Browse|
+|ACTOR|Student (Buyer)|
+|GOAL|Find relevant items quickly|
+|PRE-CONDITIONS|Verified student; signed in|
+|BASIC FLOW|1) Enter keyword<br>2) Apply filters<br>3) View results with seller reputation<br>4) Open a listing|
+|EXTENSIONS / VARIATIONS|Sort by price or recency; saved searches|
+|EXCEPTIONS / ERRORS|Empty or invalid query; backend unavailable|
+|ALTERNATIVE FLOW|Browse by category without a search term|
+
+
 
 ## 3. Functional Requirements
 This section lists the functional requirements in ranked order. Functional requirements describe the possible effects of a software system, in other words, what the system must accomplish. Other kinds of requirements such as interface requirements, performance requirements, or reliability requirements describe how the system accomplishes its functional requirements.
@@ -224,7 +272,7 @@ This section should set out the high level design of the system. It should inclu
   <em>Figure 6.1 — UniXchange Gantt Chart Semester 1.</em>
 </p>
 
----
+<br>
 
 #### 6.2 Semester 2
 <p align="center">
@@ -232,7 +280,7 @@ This section should set out the high level design of the system. It should inclu
   <em>Figure 6.2 — UniXchange Gantt Chart Semester 2.</em>
 </p>
 
----
+<br>
 
 #### 6.3 Project Tasks
 <p align="center">
