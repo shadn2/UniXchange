@@ -223,7 +223,8 @@ In the broad sense, a scenario is simply a proposed specific use of the system. 
 ## 2.4 Constraints
 
 #### 2.4.1 Project Tasks
-<p align="center" id="fig-2-4-1"> 
+<a id="fig-2-4-1"></a>
+<p align="center"> 
   <img src="./res/UseCase_Diagram.png" alt="UniXchange UseCase Diagram" />
   <em>Figure 2.4.1 — UniXchange UseCase Diagram</em>
 </p>
@@ -269,6 +270,72 @@ In the broad sense, a scenario is simply a proposed specific use of the system. 
 |EXCEPTIONS / ERRORS|Empty or invalid query; backend unavailable|
 |ALTERNATIVE FLOW|Browse by category without a search term|
 
+<br>
+
+| Field | Details |
+|---|---|
+|USE CASE|Chat about Listing|
+|ACTOR|Student (Buyer and Seller)|
+|GOAL|Discuss details and agree next steps|
+|PRE-CONDITIONS|Verified students; listing exists|
+|BASIC FLOW|1) Buyer taps chat on a listing<br>2) System creates thread for that listing<br>3) Users exchange messages<br>4) Read and delivered states show|
+|EXTENSIONS / VARIATIONS|Send photo in chat; quick reply prompts|
+|EXCEPTIONS / ERRORS|Listing closed; user blocked; network drop; message queue delay|
+|ALTERNATIVE FLOW|Return to listing and pick another seller or item|
+
+<br>
+
+| Field | Details |
+|---|---|
+|USE CASE|Reserve Meet Up|
+|ACTOR|Student (Buyer and Seller)|
+|GOAL|Agree a time and campus location|
+|PRE-CONDITIONS|Active chat; listing open|
+|BASIC FLOW|1) Buyer proposes time & suggested campus spot<br>2) Seller accepts or counter-offers<br>3) System sets reservation with expiry and reminders|
+|EXTENSIONS / VARIATIONS|Add to calendar; edit reservation|
+|EXCEPTIONS / ERRORS|Time clash; location invalid; reservation expired|
+|ALTERNATIVE FLOW|Cancel reservation and continue chat|
+
+<br>
+
+| Field | Details |
+|---|---|
+|USE CASE|Confirm Exchange and Rate|
+|ACTOR|Student (Buyer and Seller)|
+|GOAL|Close the deal and update reputation|
+|PRE-CONDITIONS|Reservation exists; meet up completed|
+|BASIC FLOW|1) Both press Confirm exchange<br>2) System closes listing<br>3) Each leaves a star rating + short comment<br>4) Reputation updates|
+|EXTENSIONS / VARIATIONS|Edit rating within a short window|
+|EXCEPTIONS / ERRORS|Only one party confirms; rating out of window; abuse detected and held|
+|ALTERNATIVE FLOW|Mark no-show; reopen listing|
+
+<br>
+
+| Field | Details |
+|---|---|
+|USE CASE|Report User or Listing|
+|ACTOR|Student|
+|GOAL|Flag problematic content or behaviour|
+|PRE-CONDITIONS|Signed in|
+|BASIC FLOW|1) Tap Report<br>2) Pick reason and add notes or photo<br>3) Submit<br>4) System queues case for admin and may hide content if high risk|
+|EXTENSIONS / VARIATIONS|Report from chat or profile|
+|EXCEPTIONS / ERRORS|Repeated reports throttled; upload failure|
+|ALTERNATIVE FLOW|Cancel report|
+
+<br>
+
+| Field | Details |
+|---|---|
+|USE CASE|Review Queue and Take Action|
+|ACTOR|Admin Reviewer|
+|GOAL|Resolve reports fairly and keep the platform safe|
+|PRE-CONDITIONS|Admin account; active reports|
+|BASIC FLOW|1) Open review queue<br>2) Inspect listing/user history & evidence<br>3) Approve / remove / warn / ban<br>4) Log action to audit trail<br>5) Notify involved users|
+|EXTENSIONS / VARIATIONS|Escalate to supervisor; temporary holds|
+|EXCEPTIONS / ERRORS|Missing evidence; concurrent update conflict|
+|ALTERNATIVE FLOW|Dismiss report as not a breach|
+
+<br>
 
 
 ## 3. Functional Requirements
@@ -283,7 +350,8 @@ Others as appropriate.
 
 ## 4. System Architecture
 
-<p align="center" id="fig-4-1">
+<a id="fig-4-1"></a>
+<p align="center">
   <img src="./res/System_Arch.png" alt="UniXchange - System Architecture" />
   <em>Figure 4.1 — UniXchange system architecture.</em>
 </p>
@@ -345,6 +413,36 @@ This section should set out the high level design of the system. It should inclu
 #### 7.1.4 - PlantUML code for [Sequence Diagram 2](#fig-41)
 <p align="center">
   <img src="./res/Sequence_Diagram_code2.png" alt="Sequence Diagram" />
+</p>
+
+<br>
+
+#### 7.2 - Wireframe Drafts
+
+#### 7.2.1 - Account + Verification
+<p align="center">
+  <img src="./res/Wireframe1.png" alt="App Wireframe" />
+</p>
+
+<br>
+
+#### 7.2.2 - The Buyer Contacts A Seller
+<p align="center">
+  <img src="./res/Wireframe2.png" alt="App Wireframe" />
+</p>
+
+<br>
+
+#### 7.2.3 - A Seller Creates A Listing
+<p align="center">
+  <img src="./res/Wireframe3.png" alt="App Wireframe" />
+</p>
+
+<br>
+
+#### 7.2.4 - App Wireframe Workflow
+<p align="center">
+  <img src="./res/Wireframe_pathway.png" alt="App Wireframe Workflow" />
 </p>
 
 <br>
