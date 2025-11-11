@@ -359,7 +359,21 @@ Others as appropriate.
 <br>
 
 ## 5. High-Level Design
-This section should set out the high level design of the system. It should include one or more system models showing the relationship between system components and the system and its environment. These might be object models, DFD, and similar.
+#### 5.1 Sequence Diagram For Real Time Messaging
+<p align="center">
+  <img src="./res/Sequence_Diagram_1.png" alt="Sequence Diagram" />
+  <em>Figure 5.1 — Sequence Diagram For Real Time Messaging </em>
+</p>
+
+<br>
+
+#### 5.2 Sequence Diagram For Sign + OTP
+<p align="center">
+  <img src="./res/Sequence_Diagram_2.png" alt="Sequence Diagram" />
+  <em>Figure 5.2 — Sequence Diagram For Sign + OTP </em>
+</p>
+
+<br>
 
 ## 6. Preliminary Schedule
 #### 6.1 Semester 1
@@ -443,6 +457,15 @@ This section should set out the high level design of the system. It should inclu
 #### 7.2.4 - App Wireframe Workflow
 <p align="center">
   <img src="./res/Wireframe_pathway.png" alt="App Wireframe Workflow" />
+</p>
+
+<br>
+
+#### 7.3 - Strech Goals
+
+#### 7.3.1 - Sequence Diagram - QR Code Transfer
+<p align="center">
+  <img src="./res/Stretch_Goal_Sequence.png" alt="Sequence Diagram" />
 </p>
 
 <br>
