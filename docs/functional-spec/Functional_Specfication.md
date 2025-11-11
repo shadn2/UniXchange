@@ -28,6 +28,8 @@ UniXchange provides the following core functions to enable a safe, campus-only m
 |User actions         | enter university email, receive a one time code, submit   code        |
 |System behaviour         | check domain allow list, issue and store OTP in Redis with short expiry, verify code once, create or update user, set verified flag, show Verified badge.  |      
 
+<br>
+
 #### 2.1.2 User profiles
 
 |                     |                   |
@@ -35,6 +37,8 @@ UniXchange provides the following core functions to enable a safe, campus-only m
 |Purpose              | give basic identity and trust signals. |
 |User actions         | view profile; edit avatar and about. |
 |System behaviour     | return minimal fields: name, avatar_url, join_date, verification_state, reputation_score. |
+
+<br>
 
 #### 2.1.3 Create and manage listings
 
@@ -44,6 +48,8 @@ UniXchange provides the following core functions to enable a safe, campus-only m
 |User actions         | create, edit, pause, close listing; upload photos. |
 |System behaviour     | generate signed upload URLs; validate content type & size; run light text/image checks; index listing for search; set status (draft/active/paused/closed). |
 
+<br>
+
 #### 2.1.4 Search and discovery
 
 |                     |                   |
@@ -51,6 +57,8 @@ UniXchange provides the following core functions to enable a safe, campus-only m
 |Purpose              | help buyers find relevant items fast. |
 |User actions         | search by keywords; apply filters (category, price range, newest, campus area). |
 |System behaviour     | full-text search (Postgres) with ranking & pagination; cache hot queries; return cards with photo + reputation badge. |
+
+<br>
 
 #### 2.1.5 Real time chat and notifications
 
@@ -60,6 +68,8 @@ UniXchange provides the following core functions to enable a safe, campus-only m
 |User actions         | open listing chat; send/receive messages; read receipts. |
 |System behaviour     | WebSocket room per listing; delivery & read receipts; typing indicators; push notifications for new messages & reminders. |
 
+<br>
+
 #### 2.1.6 Reserve meet ups
 
 |                     |                   |
@@ -67,6 +77,8 @@ UniXchange provides the following core functions to enable a safe, campus-only m
 |Purpose              | coordinate safe on‑campus handovers. |
 |User actions         | propose time & suggested location; accept/decline; view countdown. |
 |System behaviour     | create reservation with expiry timer; send reminders; block new offers while reserved; release on timeout. |
+
+<br>
 
 #### 2.1.7 Confirm exchange and rate
 
@@ -76,6 +88,8 @@ UniXchange provides the following core functions to enable a safe, campus-only m
 |User actions         | both parties press Confirm exchange; leave a short rating/comment. |
 |System behaviour     | close listing when both confirm; nudge one‑sided confirmations; compute & update reputation score on profiles. |
 
+<br>
+
 #### 2.1.8 Safety and reporting
 
 |                     |                   |
@@ -83,6 +97,8 @@ UniXchange provides the following core functions to enable a safe, campus-only m
 |Purpose              | reduce risk and surface bad actors. |
 |User actions         | report a listing, message, or user (reason + optional photo). |
 |System behaviour     | calculate risk score; auto-hide/hold high‑risk items; queue for admin review; log actions & outcomes; show safety nudges. |
+
+<br>
 
 #### 2.1.9 Admin review dashboard
 
@@ -92,6 +108,8 @@ UniXchange provides the following core functions to enable a safe, campus-only m
 |User actions         | filter queue; view context; hide/restore content; warn/suspend user. |
 |System behaviour     | enforce role‑based access; record every decision (audit trail); export basic moderation metrics. |
 
+<br>
+
 #### 2.1.10 Media handling
 
 |                     |                   |
@@ -99,6 +117,8 @@ UniXchange provides the following core functions to enable a safe, campus-only m
 |Purpose              | keep uploads safe and small. |
 |User actions         | upload images for listings. |
 |System behaviour     | signed upload URLs; server-side resize & thumbnail generation; strip metadata; validate type & dimensions; store securely. |
+
+<br>
 
 #### 2.1.11 Security and privacy
 
@@ -119,12 +139,16 @@ UniXchange provides the following core functions to enable a safe, campus-only m
 |Purpose              | safe resale for society events. |
 |System behaviour     | issue ticket as short‑lived signed token; scanner validates once and atomically marks used; record audit event. |
 
+<br>
+
 #### 2.1.13 AI price hint
 
 |                     |                   |
 |---------------------|-------------------|
 |Purpose              | guide fair pricing. |
 |System behaviour     | on listing creation suggest a price range with confidence note; never block posting; log suggestions for review. |
+
+<br>
 
 #### 2.1.14 Calendar sync
 
@@ -133,12 +157,16 @@ UniXchange provides the following core functions to enable a safe, campus-only m
 |Purpose              | reduce no‑shows. |
 |System behaviour     | offer "Add to calendar" for reservations; send reminders via push/email. |
 
+<br>
+
 #### 2.1.15 Society tools
 
 |                     |                   |
 |---------------------|-------------------|
 |Purpose              | support event workflows for approved society accounts. |
 |System behaviour     | attendee export; simple attendance stats and CSV download; role‑restricted access. |
+
+<br>
 
 ## 2.2 User Characteristics and Objectives
 #### 2.2.1 Primary Users
@@ -195,7 +223,7 @@ In the broad sense, a scenario is simply a proposed specific use of the system. 
 ## 2.4 Constraints
 
 #### 2.4.1 Project Tasks
-<p align="center">
+<p align="center" id="fig-2-4-1"> 
   <img src="./res/UseCase_Diagram.png" alt="UniXchange UseCase Diagram" />
   <em>Figure 2.4.1 — UniXchange UseCase Diagram</em>
 </p>
@@ -255,12 +283,12 @@ Others as appropriate.
 
 ## 4. System Architecture
 
-<p align="center">
+<p align="center" id="fig-4-1">
   <img src="./res/System_Arch.png" alt="UniXchange - System Architecture" />
   <em>Figure 4.1 — UniXchange system architecture.</em>
 </p>
 
-
+<br>
 
 ## 5. High-Level Design
 This section should set out the high level design of the system. It should include one or more system models showing the relationship between system components and the system and its environment. These might be object models, DFD, and similar.
@@ -290,4 +318,33 @@ This section should set out the high level design of the system. It should inclu
 
 
 ## 7. Appendices
-Specifies other useful information for understanding the requirements.
+
+#### 7.1 - PlandUML Code
+
+#### 7.1.1 - PlantUML code for [UseCase Diagram ](#fig-2-4-1)
+<p align="center">
+  <img src="./res/UseCase_Diagram_Code.png" alt="UseCase Diagram PlantUML code" />
+</p>
+
+<br>
+
+#### 7.1.2 - PlantUML code for [System Architecture Diagram](#fig-4-1)
+<p align="center">
+  <img src="./res/System_Arch_Code.png" alt="System Architecture Diagram PlantUML code" />
+</p>
+
+<br>
+
+#### 7.1.3 - PlantUML code for [Sequence Diagram](#fig-41)
+<p align="center">
+  <img src="./res/Sequence_Diagram_code1.png" alt="Sequence Diagram" />
+</p>
+
+<br>
+
+#### 7.1.4 - PlantUML code for [Sequence Diagram 2](#fig-41)
+<p align="center">
+  <img src="./res/Sequence_Diagram_code2.png" alt="Sequence Diagram" />
+</p>
+
+<br>
