@@ -14,7 +14,26 @@ At a high level the app lets a verified student create a listing with photos and
 UniXchange is designed for university marketplaces and can be adapted to other campuses following approval. In deployment, it would coordinate with the Students’ Union and Clubs & Societies for outreach, University IT and the DPO for SSO/GDPR, and Campus Security for safe meet-up guidance. Year one deliberately excludes payments and keeps data minimal. In future (subject to approval), we could add clearly labelled promotions, society tools like attendance exports, Stripe Connect for in-app payments, and a white-label version for other universities.
 
 ### 1.3 Glossary
-Define any technical terms used in this document. Only include those with which the reader may not be familiar.
+| Term | Definition |
+|------|------------|
+| UniXchange | The proposed campus-only marketplace application for verified students. |
+| Listing | An item offered for sale or swap on UniXchange, including title, photos, description, price and campus pickup details. |
+| Reservation | A time-bound agreement between buyer and seller to meet at a specific campus location to exchange an item. |
+| OTP (One-Time Password) | A short numeric code sent to a student’s university email and used once to verify their account. |
+| JWT (JSON Web Token) | A signed token used to represent an authenticated session between the mobile app and backend API. |
+| Redis | An in-memory data store used for short-lived data such as OTPs, sessions, presence, and rate limits. |
+| WebSocket | A persistent, bi-directional network connection used to deliver real-time chat messages and presence updates. |
+| Socket.IO | A library built on top of WebSockets (and fallbacks) used to implement the chat gateway. |
+| S3-compatible object storage | External storage for listing photos, accessed via signed upload and download URLs. |
+| Admin reviewer | A staff member or trusted student who accesses the admin UI to review reports and act on problematic content. |
+| Report | A user-submitted flag about a listing, message or user that may breach policy or feel unsafe. |
+| Reputation score | A numeric summary on a profile derived from ratings and completed exchanges. |
+| RBAC (Role-Based Access Control) | A security model where permissions are granted to roles such as “student” and “admin reviewer”. |
+| Rate limiting | A mechanism to restrict how often certain actions (e.g. OTP requests, login attempts) can be performed in a time window. |
+| Background worker | A separate process that handles asynchronous tasks such as reminders, media processing and ticket scans. |
+| Deep link | A special URL that opens the UniXchange app directly to a specific screen (e.g. a ticket transfer). |
+| QR token | A signed, encoded token represented as a QR code for optional ticket transfer and one-time scan. |
+| PII (Personally Identifiable Information) | Any data that could identify a person, such as email address or profile details. |
 
 ## 2. General Description
 
@@ -216,9 +235,51 @@ UniXchange provides the following core functions to enable a safe, campus-only m
   - **Needed later:** Verified-student-only access for society accounts, clear society listing categories, optional attendee exports.
 
 ## 2.3 Operational Scenarios
-This section should describe a set of scenarios that illustrate, from the user's perspective, what will be experienced when utilizing the system under various situations.  
-In the article “Inquiry-Based Requirements Analysis” (IEEE Software, March 1994), scenarios are defined as follows:  
-In the broad sense, a scenario is simply a proposed specific use of the system. More specifically, a scenario is a description of one or more end-to-end transactions involving the required system and its environment. Scenarios can be documented in different ways, depending upon the level of detail needed. The simplest form is a use case, which consists merely of a short description with a number attached. More detailed forms are called scripts.
+The following scenarios illustrate typical end-to-end usage of UniXchange from the user’s point of view.
+
+#### Scenario S1 – First-time student signs up and browses
+
+1. A new student downloads UniXchange and opens the app.
+2. They enter their university email address on the sign-in screen.
+3. The system validates that the email domain is allowed and sends an OTP.
+4. The student enters the OTP, is marked as verified and sees the home feed.
+5. They scroll through recent listings, tap into an item, view photos and the seller’s reputation.
+6. They close the app; their verified session is preserved for the next launch.
+
+#### Scenario S2 – Seller posts a textbook and responds to interest
+
+1. A verified student opens the app and navigates to “Create listing”.
+2. They add photos of a textbook, set a price, category and short description, and choose a campus pickup area.
+3. The system validates the fields, uploads and processes images, and sets the listing to **Active**.
+4. Another student searches for the textbook and finds the listing in the results.
+5. The buyer taps “Chat with seller” and sends a question.
+6. The seller receives a push notification, opens the chat, and replies in real time.
+
+#### Scenario S3 – Buyer arranges and completes an on-campus meet-up
+
+1. In the chat thread, the buyer taps “Reserve meet-up” and proposes a time and campus location.
+2. The seller receives the reservation request card, reviews it and accepts.
+3. The system marks the listing as **Reserved**, sets an expiry time and shows a countdown to both users.
+4. On the day of the meet-up, UniXchange sends a reminder notification.
+5. After meeting and exchanging the item, both buyer and seller tap “Confirm exchange”.
+6. The system closes the listing, records the completed exchange and prompts both parties to leave a rating.
+
+#### Scenario S4 – Student reports a problematic listing
+
+1. A student browsing listings sees an item that appears to be counterfeit or against campus policy.
+2. They tap the “Report” button on the listing and select a reason (e.g. “Prohibited item”) with an optional comment.
+3. The system records the report, calculates a risk score and temporarily hides the listing if the score is high.
+4. The report appears in the admin review queue with relevant context (listing, user history, chat, previous reports).
+5. The student later receives a notification if action was taken (e.g. listing removed).
+
+#### Scenario S5 – Admin reviewer handles a report
+
+1. An admin reviewer signs into the admin web UI.
+2. They open the review queue, filter by “High risk” and pick the newly reported listing.
+3. The reviewer examines the listing details, attached report information, and the seller’s history and reputation.
+4. The reviewer decides the listing breaches policy, chooses “Remove listing and warn user”, and enters a short note.
+5. The system hides the listing, sends a warning message to the seller, updates the audit trail and decrements their reputation if applicable.
+6. Basic moderation statistics (e.g. number of removals per week) are updated for later export.
 
 ## 2.4 Constraints
 
