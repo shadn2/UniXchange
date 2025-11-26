@@ -400,14 +400,225 @@ The following scenarios illustrate typical end-to-end usage of UniXchange from t
 
 
 ## 3. Functional Requirements
-This section lists the functional requirements in ranked order. Functional requirements describe the possible effects of a software system, in other words, what the system must accomplish. Other kinds of requirements such as interface requirements, performance requirements, or reliability requirements describe how the system accomplishes its functional requirements.
 
-As an example, each functional requirement could be specified in a format similar to the following:  
-Description: a full description of the requirement.  
-Criticality: describes how essential this requirement is to the overall system.  
-Technical issues: describes any design or implementation issues involved in satisfying this requirement.  
-Dependencies with other requirements: describes interactions with other requirements.  
-Others as appropriate.
+Functional requirements are grouped by feature area. Criticality uses the following scale:
+
+- **Must** – essential for a usable Year One system.
+- **Should** – important but possible to defer if needed.
+- **Could** – stretch or nice-to-have functionality.
+
+Within each group, requirements are roughly ordered by priority.
+
+### 3.1 Authentication and Student Verification
+
+**FR-1 – Student email sign-in with OTP**  
+- **Description:** The system shall allow a student to sign in by entering a university email address and a one-time numeric code sent to that address.  
+- **Criticality:** Must  
+- **Technical issues:** Integration with email/OTP provider; secure random code generation; user-friendly error messages if email fails.  
+- **Dependencies:** Redis for OTP storage; Email/OTP provider; Use case *Verify Student*.
+
+**FR-2 – Domain allow-list enforcement**  
+- **Description:** The system shall accept only email domains from a configurable allow list (e.g. `@mail.dcu.ie`) for new sign-ups.  
+- **Criticality:** Must  
+- **Technical issues:** Central configuration of allowed domains; handling of future multi-campus deployments.  
+- **Dependencies:** FR-1; Admin configuration.
+
+**FR-3 – OTP expiry and one-time use**  
+- **Description:** The system shall store each OTP with a short time-to-live (e.g. 10 minutes) and invalidate it immediately after a successful verification attempt.  
+- **Criticality:** Must  
+- **Technical issues:** Redis key expiry; race conditions if codes are tried in parallel.  
+- **Dependencies:** FR-1; Redis.
+
+**FR-4 – Session management with JWT**  
+- **Description:** The system shall issue short-lived access tokens and longer-lived refresh tokens using JWT, and verify them on every authenticated API request.  
+- **Criticality:** Must  
+- **Technical issues:** Secure signing keys; token rotation; storage on device; logout handling.  
+- **Dependencies:** FR-1; Security configuration.
+
+### 3.2 Profiles and Identity
+
+**FR-5 – Minimal profile view**  
+- **Description:** The system shall provide a profile screen showing at minimum: display name, avatar, join date, verification badge, basic stats and reputation score.  
+- **Criticality:** Must  
+- **Technical issues:** Computing stats efficiently (e.g. completed deals, rating average).  
+- **Dependencies:** PostgreSQL user records; FR-16.
+
+**FR-6 – Edit profile**  
+- **Description:** A verified student shall be able to update their avatar and a short “about” text from within the app.  
+- **Criticality:** Should  
+- **Technical issues:** Client-side validation; image upload for avatars; moderation of inappropriate content.  
+- **Dependencies:** Object storage; Redis/image checks (if used).
+
+### 3.3 Listings and Media Handling
+
+**FR-7 – Create, edit and close listing**  
+- **Description:** A verified student shall be able to create a listing with title, price, category, description and campus pickup area, and later edit or close it.  
+- **Criticality:** Must  
+- **Technical issues:** Validation of required fields and prices; consistent status transitions.  
+- **Dependencies:** FR-4; PostgreSQL listings table.
+
+**FR-8 – Listing lifecycle and visibility**  
+- **Description:** The system shall support listing statuses *Draft*, *Active*, *Paused*, *Reserved* and *Closed*, and shall ensure only *Active* (and optionally *Reserved*) listings appear in search.  
+- **Criticality:** Must  
+- **Technical issues:** Business rules around when status changes are allowed; avoiding race conditions with reservations.  
+- **Dependencies:** FR-7; FR-13.
+
+**FR-9 – Listing photo upload**  
+- **Description:** The system shall allow sellers to upload multiple photos per listing via signed URLs, validating file type, size and dimensions.  
+- **Criticality:** Must  
+- **Technical issues:** Generating signed URLs; client-side progress; upload failures and retries.  
+- **Dependencies:** Object storage; Background worker for image processing.
+
+**FR-10 – Media processing and storage**  
+- **Description:** The system shall resize uploaded images, generate thumbnails, strip EXIF metadata and store media securely in object storage.  
+- **Criticality:** Should  
+- **Technical issues:** Asynchronous processing; storage costs; keeping URLs stable after re-processing.  
+- **Dependencies:** FR-9; Background worker.
+
+### 3.4 Search and Discovery
+
+**FR-11 – Keyword search with filters**  
+- **Description:** Students shall be able to search listings by keyword and filter results by category, price range, campus area and sort order (e.g. newest, price).  
+- **Criticality:** Must  
+- **Technical issues:** Full-text search configuration in PostgreSQL; handling of empty queries.  
+- **Dependencies:** FR-7; PostgreSQL indexes.
+
+**FR-12 – Pagination and ranking**  
+- **Description:** The system shall paginate search results and apply a ranking strategy (e.g. text relevance, recency, basic popularity) to ensure relevant items appear first.  
+- **Criticality:** Should  
+- **Technical issues:** Efficient SQL queries; performance under load; cache invalidation.  
+- **Dependencies:** FR-11.
+
+### 3.5 Real-Time Chat and Notifications
+
+**FR-13 – Start chat from listing**  
+- **Description:** A buyer shall be able to start a chat about a listing, creating (or reusing) a thread between the buyer and seller for that listing.  
+- **Criticality:** Must  
+- **Technical issues:** Idempotent thread creation; handling closed listings or blocked users.  
+- **Dependencies:** FR-4; FR-7; WebSocket gateway.
+
+**FR-14 – Real-time messaging with delivery states**  
+- **Description:** The system shall deliver messages over WebSockets with sent, delivered and read states, and shall queue messages for later delivery when a participant is temporarily offline.  
+- **Criticality:** Must  
+- **Technical issues:** Connection handling; message ordering; offline storage; presence tracking.  
+- **Dependencies:** Redis; PostgreSQL messages table; FR-13.
+
+**FR-15 – Push notifications**  
+- **Description:** The system shall send push notifications for new chat messages, reservation events and important admin actions (e.g. listing removed).  
+- **Criticality:** Should  
+- **Technical issues:** Integration with Expo push service; device token management; respecting notification preferences.  
+- **Dependencies:** FR-13; External push provider.
+
+### 3.6 Reservations and Meet-ups
+
+**FR-16 – Create and manage reservation**  
+- **Description:** From a chat, a buyer shall be able to propose a reservation with time and campus location; the seller may accept or counter-offer, after which the listing is marked *Reserved* until completion or expiry.  
+- **Criticality:** Must  
+- **Technical issues:** Time-zone handling; prevention of double-booking; automatic expiry timers.  
+- **Dependencies:** FR-13; FR-8; Redis timers; PostgreSQL reservations table.
+
+**FR-17 – Reservation reminders and countdown**  
+- **Description:** The system shall show a countdown to the meet-up time and send reminder notifications (e.g. 24 hours and 1 hour before) to both parties.  
+- **Criticality:** Should  
+- **Technical issues:** Scheduled jobs in background worker; users changing time or cancelling.  
+- **Dependencies:** FR-16; Background worker; Push notifications.
+
+### 3.7 Exchange Confirmation and Ratings
+
+**FR-18 – Confirm exchange and close listing**  
+- **Description:** After the scheduled meet-up, each party shall be able to tap “Confirm exchange”; when both have confirmed, the listing is closed and marked as completed.  
+- **Criticality:** Must  
+- **Technical issues:** Handling one-sided confirmations and timeouts; preventing duplicate confirmations.  
+- **Dependencies:** FR-16; FR-8.
+
+**FR-19 – Ratings and reputation**  
+- **Description:** After an exchange, each party shall be prompted to leave a star rating and short comment, which will be incorporated into the user’s reputation score.  
+- **Criticality:** Should  
+- **Technical issues:** Simple but robust scoring model; abuse monitoring; optional short edit window.  
+- **Dependencies:** FR-18; FR-5.
+
+### 3.8 Safety, Reporting and Moderation
+
+**FR-20 – Report content or user**  
+- **Description:** Any signed-in student shall be able to report a listing, message or user by choosing a reason and optionally attaching notes or a photo.  
+- **Criticality:** Must  
+- **Technical issues:** Normalising reason categories; multiple reports on the same object; storage of evidence.  
+- **Dependencies:** PostgreSQL reports table; Use case *Report User or Listing*.
+
+**FR-21 – Risk scoring and auto-hide**  
+- **Description:** The system shall assign a risk score to new reports and may automatically hide or hold high-risk listings or messages until reviewed.  
+- **Criticality:** Should  
+- **Technical issues:** Simple rule-based scoring; avoiding over-blocking; auditability.  
+- **Dependencies:** FR-20; Admin tools.
+
+**FR-22 – Abuse throttling and safety nudges**  
+- **Description:** The system shall rate-limit repeated reporting and show safety tips in contexts such as first chat or setting a meet-up.  
+- **Criticality:** Could  
+- **Technical issues:** Redis rate limits; UX copy and placement; avoiding notification fatigue.  
+- **Dependencies:** Redis; UI flows in chat and reservations.
+
+### 3.9 Admin Review Dashboard
+
+**FR-23 – Review queue with context**  
+- **Description:** Admin reviewers shall have a web UI that lists open reports, supports filtering and sorting, and shows relevant context (listing, chat snippets, user history).  
+- **Criticality:** Must  
+- **Technical issues:** Secure admin authentication; efficient loading of related data.  
+- **Dependencies:** FR-20; FR-21; RBAC.
+
+**FR-24 – Admin actions and audit trail**  
+- **Description:** From the review UI, admins shall be able to hide or restore content, warn or suspend users, and record a reason for each action, which is written to an audit log.  
+- **Criticality:** Must  
+- **Technical issues:** Concurrency (multiple admins acting at once); reversible actions; partial rollbacks.  
+- **Dependencies:** FR-23; PostgreSQL audit tables.
+
+**FR-25 – Moderation metrics export**  
+- **Description:** The system shall provide basic moderation statistics (e.g. number of reports, removals, suspensions over time) and allow export to CSV or similar.  
+- **Criticality:** Could  
+- **Technical issues:** Aggregation queries; data anonymisation where needed.  
+- **Dependencies:** FR-24.
+
+### 3.10 Security and Privacy
+
+**FR-26 – Role-based access control**  
+- **Description:** The system shall enforce role-based access, ensuring that only admin reviewers can access moderation tools and that students can access only their own private data.  
+- **Criticality:** Must  
+- **Technical issues:** Per-record ACLs; secure role assignment; testing of access rules.  
+- **Dependencies:** FR-4; All admin features.
+
+**FR-27 – Rate limiting on sensitive endpoints**  
+- **Description:** The system shall apply rate limits to sensitive operations such as OTP requests, login attempts, reporting and chat sends to reduce abuse and accidental overload.  
+- **Criticality:** Must  
+- **Technical issues:** Redis counters; clear error responses when limits are hit.  
+- **Dependencies:** FR-1; FR-13; Redis.
+
+**FR-28 – Data minimisation and retention**  
+- **Description:** The system shall store only data required for the service and implement retention/deletion rules (e.g. account deletion, expired reservations, old logs) in line with campus/GDPR guidance.  
+- **Criticality:** Should  
+- **Technical issues:** Background data cleanup jobs; careful handling of soft vs hard deletes.  
+- **Dependencies:** Background worker; database schema.
+
+### 3.11 Stretch Features (Subject to Approval)
+
+These requirements are **Could** level and only delivered if time and approvals permit.
+
+**FR-29 – Ticket transfer with signed QR**  
+- **Description:** For approved society tickets, the system shall support issuing a signed QR token that can be transferred once to another verified student and scanned once at the event door.  
+- **Criticality:** Could (Stretch)  
+- **Technical issues:** Signing and verification of tokens; one-time use enforcement; scanner UI.  
+- **Dependencies:** Ticket data model; Background worker; External scanner app.
+
+**FR-30 – AI price hint**  
+- **Description:** When creating a listing, the system may suggest a non-binding price range based on similar items, clearly labelled as a hint only.  
+- **Criticality:** Could (Stretch)  
+- **Technical issues:** Simple model or rules; logging suggestions for later review; avoiding bias.  
+- **Dependencies:** FR-7; Analytics or model service.
+
+**FR-31 – Calendar reminder integration**  
+- **Description:** For reservations, the app shall optionally offer “Add to calendar” and include date, time and location in the generated event.  
+- **Criticality:** Could (Stretch)  
+- **Technical issues:** Platform-specific calendar APIs; time-zone handling.  
+- **Dependencies:** FR-16.
+
 
 ## 4. System Architecture
 
@@ -418,6 +629,14 @@ Others as appropriate.
 </p>
 
 <br>
+The UniXchange architecture follows a client–server model with a small number of clearly defined components:
+
+- **Clients:** A React Native mobile app (for students) and a lightweight admin web UI consume a JSON/REST API for core operations such as authentication, listings, search, reservations and reports. The mobile app also connects to a WebSocket endpoint for chat and presence.
+- **API service:** A Node.js/Express or FastAPI backend exposes REST endpoints, applies authentication and access control, and performs CRUD operations against PostgreSQL and Redis.
+- **Chat gateway:** A Socket.IO component within the API service manages WebSocket connections, rooms per thread/listing, delivery acknowledgements and presence updates.
+- **Background worker:** A separate worker process handles asynchronous tasks such as media processing, reminder scheduling, email/OTP sending and (optionally) ticket scan processing.
+- **Data stores:** PostgreSQL stores durable data (users, listings, chats, reservations, ratings, tickets). Redis holds short-lived data such as OTPs, sessions, presence and rate-limit counters. An S3-compatible object store holds listing images and avatars via signed URLs.
+- **External services:** The system integrates with an email/OTP provider, Expo push notifications and, subject to approval, optional university SSO and a ticket scanner app. Security concerns (TLS, JWT, RBAC, rate limiting and audit trail) are applied consistently across components.
 
 ## 5. High-Level Design
 #### 5.1 Sequence Diagram For Real Time Messaging
@@ -445,6 +664,8 @@ Others as appropriate.
 <br>
 
 ## 6. Preliminary Schedule
+The project is planned over two semesters. Semester 1 focuses on ideation, supervision, requirements and core marketplace foundations (verification, proposal, functional specification, architectural design, initial listings, media handling and search). Semester 2 delivers the interactive features (real-time chat, reservations, ratings, reporting and admin tools), followed by security hardening, testing, performance tuning, documentation, submission and expo preparation. Figures 6.1–6.3 show the detailed Gantt charts and task breakdown.
+
 #### 6.1 Semester 1
 <p align="center">
   <img src="./res/Gantt_Chart_Semester_1.jpg" alt="UniXchange Gantt Chart Semester 1" />
@@ -500,7 +721,7 @@ Others as appropriate.
 
 <br>
 
-#### 7.1.4 - PlantUML code for [ Sequence Diagram Reserving Meeting](#fig-41)
+#### 7.1.5 - PlantUML code for [ Sequence Diagram Reserving Meeting](#fig-41)
 <p align="center">
   <img src="./res/Sequence_Diagram_code3.png" alt="Sequence Diagram" />
 </p>
