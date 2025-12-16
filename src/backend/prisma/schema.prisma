@@ -17,6 +17,7 @@ datasource db {
 model User {
   id                String   @id @default(uuid())
   email             String   @unique
+  passwordHash      String
   verified          Boolean  @default(false)
   fullName          String
   profileImageUrl   String?
@@ -24,6 +25,10 @@ model User {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
+  // OTP fields for email verification
+  otpHash           String?
+  otpExpiresAt      DateTime?
+  
   // Relations
   listings          Listing[]
   sellerChats       Chat[]    @relation("SellerChats")
@@ -35,8 +40,35 @@ model User {
   receivedRatings   Rating[]  @relation("RatedUserRatings")
   reportsMade       Report[]  @relation("ReporterReports")
   reportsReceived   Report[]  @relation("ReportedUserReports")
+  refreshTokens     RefreshToken[]
 
   @@map("users")
+}
+
+// Stores refresh tokens for JWT auth (allows revocation)
+model RefreshToken {
+  id          String   @id @default(uuid())
+  tokenId     String   @unique  // The jti claim in the JWT
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  revoked     Boolean  @default(false)
+
+  @@index([userId])
+  @@index([tokenId])
+  @@map("refresh_tokens")
+}
+
+// Configurable email domain allow-list
+model AllowedDomain {
+  id          String   @id @default(uuid())
+  domain      String   @unique  // e.g., "dcu.ie", "tcd.ie"
+  description String?           // e.g., "Dublin City University"
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@map("allowed_domains")
 }
 
 model Category {

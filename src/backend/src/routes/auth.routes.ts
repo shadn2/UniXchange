@@ -1,22 +1,25 @@
 import { Router } from 'express';
+import * as authController from '../controllers/auth.controller';
+import { authenticate } from '../middleware/auth.middleware';
 
 const router = Router();
 
-// Auth routes
-router.post('/register', (req, res) => {
-  res.status(501).json({ message: 'Not implemented yet' });
-});
+// Public routes (no authentication required)
+router.post('/register', authController.register);
+router.post('/login', authController.login);
+router.post('/verify-email', authController.verifyEmail);
+router.post('/resend-otp', authController.resendOTP);
+router.post('/refresh', authController.refreshToken);
+router.post('/logout', authController.logout);
+router.post('/forgot-password', authController.forgotPassword);
+router.post('/reset-password', authController.resetPassword);
+router.get('/allowed-domains', authController.getAllowedDomains);
 
-router.post('/login', (req, res) => {
-  res.status(501).json({ message: 'Not implemented yet' });
-});
+// Protected routes (authentication required)
+router.get('/me', authenticate, authController.getCurrentUser);
+router.post('/logout-all', authenticate, authController.logoutAll);
 
-router.post('/verify-email', (req, res) => {
-  res.status(501).json({ message: 'Not implemented yet' });
-});
-
-router.post('/logout', (req, res) => {
-  res.status(501).json({ message: 'Not implemented yet' });
-});
+// Error handler for auth routes
+router.use(authController.authErrorHandler);
 
 export default router;
