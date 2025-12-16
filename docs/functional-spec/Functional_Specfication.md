@@ -1,7 +1,61 @@
 # Functional Specification Contents
 
 ## 0. Table of contents
-A table of contents with page numbers indicated for all sections and headings should be included.
+1. [Introduction](#1-introduction)  
+   1.1 [Overview](#11-overview)  
+   1.2 [Business Context](#12-business-context)  
+   1.3 [Glossary](#13-glossary)  
+
+2. [General Description](#2-general-description)  
+   2.1 [Product or System Functions](#21-product-or-system-functions)  
+      2.1.1 [Student verification](#211-student-verification)  
+      2.1.2 [User profiles](#212-user-profiles)  
+      2.1.3 [Create and manage listings](#213-create-and-manage-listings)  
+      2.1.4 [Search and discovery](#214-search-and-discovery)  
+      2.1.5 [Real time chat and notifications](#215-real-time-chat-and-notifications)  
+      2.1.6 [Reserve meet ups](#216-reserve-meet-ups)  
+      2.1.7 [Confirm exchange and rate](#217-confirm-exchange-and-rate)  
+      2.1.8 [Safety and reporting](#218-safety-and-reporting)  
+      2.1.9 [Admin review dashboard](#219-admin-review-dashboard)  
+      2.1.10 [Media handling](#2110-media-handling)  
+      2.1.11 [Security and privacy](#2111-security-and-privacy)  
+
+3. [Functional Requirements](#3-functional-requirements)  
+   3.1 [Authentication and Student Verification](#31-authentication-and-student-verification)  
+   3.2 [Profiles and Identity](#32-profiles-and-identity)  
+   3.3 [Listings and Media Handling](#33-listings-and-media-handling)  
+   3.4 [Search and Discovery](#34-search-and-discovery)  
+   3.5 [Real-Time Chat and Notifications](#35-real-time-chat-and-notifications)  
+   3.6 [Reservations and Meet‑ups](#36-reservations-and-meet-ups)  
+   3.7 [Exchange Confirmation and Ratings](#37-exchange-confirmation-and-ratings)  
+   3.8 [Safety, Reporting and Moderation](#38-safety-reporting-and-moderation)  
+   3.9 [Admin Review Dashboard](#39-admin-review-dashboard)  
+   3.10 [Security and Privacy](#3-10-security-and-privacy)  
+   3.11 [Stretch Features](#3-11-stretch-features)  
+
+4. [System Architecture](#4-system-architecture)  
+
+5. [High-Level Design](#5-high-level-design)  
+   5.1 [Sequence Diagram — Real Time Messaging](#51-sequence-diagram-for-real-time-messaging)  
+   5.2 [Sequence Diagram — Sign + OTP](#52-sequence-diagram-for-sign--otp)  
+   5.3 [Sequence Diagram — Reserving Meeting](#53-sequence-diagram-reserving-meeting)  
+
+6. [Preliminary Schedule](#6-preliminary-schedule)  
+   6.1 [Semester 1](#61-semester-1)  
+   6.2 [Semester 2](#62-semester-2)  
+   6.3 [Project Tasks](#63-project-tasks)  
+
+7. [Appendices](#7-appendices)  
+   7.1 [PlantUML Code](#71-plantuml-code)  
+      7.1.1 [PlantUML code for UseCase Diagram (Fig 2.4.1)](#711-plantuml-code-for-usecase-diagram-fig-241)  
+      7.1.2 [PlantUML code for System Architecture Diagram (Fig 4.1)](#712-plantuml-code-for-system-architecture-diagram-fig-41)  
+      7.1.3 [PlantUML code for Sequence Diagram — Real Time Messaging (Fig 5.1)](#713-plantuml-code-for-sequence-diagram-fig-51)  
+      7.1.4 [PlantUML code for Sequence Diagram — Sign + OTP (Fig 5.2)](#714-plantuml-code-for-sequence-diagram-fig-52)  
+      7.1.5 [PlantUML code for Sequence Diagram — Reserving Meeting (Fig 5.3)](#715-plantuml-code-for-sequence-diagram-fig-53)  
+   7.2 [Wireframe Drafts](#72-wireframe-drafts)  
+   7.3 [Stretch Goals](#73-stretch-goals)  
+
+---
 
 ## 1. Introduction
 
@@ -691,37 +745,29 @@ The project is planned over two semesters. Semester 1 focuses on ideation, super
 
 ## 7. Appendices
 
-#### 7.1 - PlandUML Code
+#### 7.1 PlantUML Code
 
-#### 7.1.1 - PlantUML code for [UseCase Diagram ](#fig-2-4-1)
+##### 7.1.1 PlantUML code for UseCase Diagram (Fig 2.4.1)
 <p align="center">
   <img src="./res/UseCase_Diagram_Code.png" alt="UseCase Diagram PlantUML code" />
 </p>
 
-<br>
-
-#### 7.1.2 - PlantUML code for [System Architecture Diagram](#fig-4-1)
+##### 7.1.2 PlantUML code for System Architecture Diagram (Fig 4.1)
 <p align="center">
   <img src="./res/System_Arch_Code.png" alt="System Architecture Diagram PlantUML code" />
 </p>
 
-<br>
-
-#### 7.1.3 - PlantUML code for [Sequence Diagram For Real Time Messaging](#fig-41)
+##### 7.1.3 PlantUML code for Sequence Diagram — Real Time Messaging (Fig 5.1)
 <p align="center">
   <img src="./res/Sequence_Diagram_code1.png" alt="Sequence Diagram" />
 </p>
 
-<br>
-
-#### 7.1.4 - PlantUML code for [Sequence Diagram For Sign + OTP](#fig-41)
+##### 7.1.4 PlantUML code for Sequence Diagram — Sign + OTP (Fig 5.2)
 <p align="center">
   <img src="./res/Sequence_Diagram_code2.png" alt="Sequence Diagram" />
 </p>
 
-<br>
-
-#### 7.1.5 - PlantUML code for [ Sequence Diagram Reserving Meeting](#fig-41)
+##### 7.1.5 PlantUML code for Sequence Diagram — Reserving Meeting (Fig 5.3)
 <p align="center">
   <img src="./res/Sequence_Diagram_code3.png" alt="Sequence Diagram" />
 </p>
