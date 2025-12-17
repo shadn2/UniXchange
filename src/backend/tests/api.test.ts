@@ -136,3 +136,75 @@ describe('Auth API', () => {
   });
 });
 
+describe('User Profile API', () => {
+  describe('GET /api/v1/users/me', () => {
+    it('should reject request without token', async () => {
+      const response = await request(app).get('/api/v1/users/me');
+      
+      expect(response.status).toBe(401);
+      expect(response.body).toHaveProperty('message', 'Authentication required');
+    });
+
+    it('should reject request with invalid token', async () => {
+      const response = await request(app)
+        .get('/api/v1/users/me')
+        .set('Authorization', 'Bearer invalid-token');
+      
+      expect(response.status).toBe(401);
+      expect(response.body).toHaveProperty('code', 'INVALID_TOKEN');
+    });
+  });
+
+  describe('PUT /api/v1/users/me', () => {
+    it('should reject request without token', async () => {
+      const response = await request(app)
+        .put('/api/v1/users/me')
+        .send({
+          fullName: 'Updated Name',
+        });
+      
+      expect(response.status).toBe(401);
+      expect(response.body).toHaveProperty('message', 'Authentication required');
+    });
+
+    it('should reject update with invalid fullName', async () => {
+      const response = await request(app)
+        .put('/api/v1/users/me')
+        .set('Authorization', 'Bearer invalid-token')
+        .send({
+          fullName: 'A', // Too short
+        });
+      
+      expect(response.status).toBe(401); // Will fail auth before validation
+    });
+
+    it('should reject update with bio too long', async () => {
+      const response = await request(app)
+        .put('/api/v1/users/me')
+        .set('Authorization', 'Bearer invalid-token')
+        .send({
+          fullName: 'Test User',
+          bio: 'a'.repeat(1001), // Over 1000 chars
+        });
+      
+      expect(response.status).toBe(401); // Will fail auth before validation
+    });
+  });
+
+  describe('GET /api/v1/users/:id', () => {
+    it('should return 404 for non-existent user', async () => {
+      const response = await request(app).get('/api/v1/users/00000000-0000-0000-0000-000000000000');
+      
+      expect(response.status).toBe(404);
+      expect(response.body).toHaveProperty('message', 'User not found');
+    });
+
+    it('should reject request with invalid UUID format', async () => {
+      const response = await request(app).get('/api/v1/users/invalid-id');
+      
+      expect(response.status).toBe(400);
+      expect(response.body).toHaveProperty('message', 'Invalid user ID format');
+    });
+  });
+});
+

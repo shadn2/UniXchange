@@ -2,6 +2,9 @@ import { Request, Response } from 'express';
 import * as userService from '../services/user.service';
 import { updateProfileSchema } from '../validators/user.validator';
 
+// UUID validation regex
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /**
  * GET /users/:id
  * Get public user profile
@@ -9,6 +12,12 @@ import { updateProfileSchema } from '../validators/user.validator';
 export const getUserProfile = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+    
+    // Validate UUID format
+    if (!UUID_REGEX.test(id)) {
+      res.status(400).json({ message: 'Invalid user ID format' });
+      return;
+    }
     
     const user = await userService.getUserById(id);
     

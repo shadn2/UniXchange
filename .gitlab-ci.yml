@@ -1,0 +1,124 @@
+# GitLab CI/CD Pipeline for UniXchange
+
+stages:
+  - lint
+  - test
+  - build
+  - security
+
+variables:
+  NODE_VERSION: "20"
+  POSTGRES_DB: unixchange_test
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: postgres
+  DATABASE_URL: "postgresql://postgres:postgres@postgres:5432/unixchange_test"
+
+# Cache node_modules to speed up builds
+cache:
+  key:
+    files:
+      - src/backend/package-lock.json
+      - src/mobile/package-lock.json
+  paths:
+    - src/backend/node_modules/
+    - src/mobile/node_modules/
+
+# Backend Linting
+backend:lint:
+  stage: lint
+  image: node:${NODE_VERSION}
+  before_script:
+    - cd src/backend
+    - npm ci
+  script:
+    - npx tsc --noEmit
+  only:
+    changes:
+      - src/backend/**/*
+
+# Backend Tests
+backend:test:
+  stage: test
+  image: node:${NODE_VERSION}
+  services:
+    - postgres:15
+  before_script:
+    - cd src/backend
+    - npm ci
+    - npx prisma generate
+  script:
+    - npx prisma migrate deploy
+    - npm test
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  artifacts:
+    when: always
+    reports:
+      junit: src/backend/junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: src/backend/coverage/cobertura-coverage.xml
+    paths:
+      - src/backend/coverage/
+    expire_in: 30 days
+  only:
+    changes:
+      - src/backend/**/*
+
+# Backend Build
+backend:build:
+  stage: build
+  image: node:${NODE_VERSION}
+  before_script:
+    - cd src/backend
+    - npm ci
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - src/backend/dist/
+    expire_in: 1 week
+  only:
+    changes:
+      - src/backend/**/*
+
+# Mobile TypeScript Check
+mobile:lint:
+  stage: lint
+  image: node:${NODE_VERSION}
+  before_script:
+    - cd src/mobile
+    - npm ci
+  script:
+    - npx tsc --noEmit
+  only:
+    changes:
+      - src/mobile/**/*
+
+# Security Audit
+security:audit:
+  stage: security
+  image: node:${NODE_VERSION}
+  script:
+    - cd src/backend && npm audit --audit-level=moderate || true
+    - cd ../mobile && npm audit --audit-level=moderate || true
+  allow_failure: true
+  only:
+    - main
+    - develop
+
+# Run all tests on main/develop branches
+all:tests:
+  stage: test
+  image: node:${NODE_VERSION}
+  services:
+    - postgres:15
+  before_script:
+    - cd src/backend
+    - npm ci
+    - npx prisma generate
+  script:
+    - npx prisma migrate deploy
+    - npm test
+  only:
+    - main
+    - develop
