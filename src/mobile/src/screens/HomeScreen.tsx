@@ -50,6 +50,24 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         <Card.Content>
           <Button
             mode="contained"
+            icon="shopping"
+            onPress={() => navigation.navigate('Listings')}
+            style={styles.actionButton}
+          >
+            Browse Listings
+          </Button>
+
+          <Button
+            mode="contained"
+            icon="plus"
+            onPress={() => navigation.navigate('CreateListing')}
+            style={styles.actionButton}
+          >
+            Create Listing
+          </Button>
+          
+          <Button
+            mode="contained"
             icon="account"
             onPress={() => navigation.navigate('Profile')}
             style={styles.actionButton}
@@ -73,13 +91,13 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         <Card.Title title="Coming Soon" />
         <Card.Content>
           <Text variant="bodyMedium" style={styles.comingSoonText}>
-            • Browse listings
+            • Real-time messaging
           </Text>
           <Text variant="bodyMedium" style={styles.comingSoonText}>
-            • Create your own listings
+            • User ratings & reviews
           </Text>
           <Text variant="bodyMedium" style={styles.comingSoonText}>
-            • Message other users
+            • Push notifications
           </Text>
           <Text variant="bodyMedium" style={styles.comingSoonText}>
             • Rate and review

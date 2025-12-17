@@ -7,5 +7,7 @@ export type AuthStackParamList = {
 export type MainStackParamList = {
   Home: undefined;
   Profile: undefined;
-  // Add more screens here as you build them
+  Listings: undefined;
+  CreateListing: undefined;
+  ListingDetails: { listingId: string };
 };

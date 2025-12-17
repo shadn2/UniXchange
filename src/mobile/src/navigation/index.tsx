@@ -12,6 +12,9 @@ import VerifyOTPScreen from '../screens/VerifyOTPScreen';
 // Main Screens
 import HomeScreen from '../screens/HomeScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import ListingsScreen from '../screens/ListingsScreen';
+import CreateListingScreen from '../screens/CreateListingScreen';
+import ListingDetailsScreen from '../screens/ListingDetailsScreen';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const MainStack = createNativeStackNavigator<MainStackParamList>();
@@ -38,6 +41,27 @@ function MainNavigator() {
         component={HomeScreen}
         options={{
           title: 'UniXchange',
+        }}
+      />
+      <MainStack.Screen 
+        name="Listings" 
+        component={ListingsScreen}
+        options={{
+          title: 'Browse Listings',
+        }}
+      />
+      <MainStack.Screen 
+        name="CreateListing" 
+        component={CreateListingScreen}
+        options={{
+          title: 'Create Listing',
+        }}
+      />
+      <MainStack.Screen 
+        name="ListingDetails" 
+        component={ListingDetailsScreen}
+        options={{
+          title: 'Listing Details',
         }}
       />
       <MainStack.Screen 
