@@ -465,7 +465,7 @@ export const resetPassword = async (input: ResetPasswordInput) => {
 /**
  * Get user by ID (for middleware)
  */
-export const getUserById = async (userId: string) => {
+export const getUserByIdForAuth = async (userId: string) => {
   return prisma.user.findUnique({
     where: { id: userId },
     select: {

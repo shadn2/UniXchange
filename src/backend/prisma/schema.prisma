@@ -20,6 +20,8 @@ model User {
   passwordHash      String
   verified          Boolean  @default(false)
   fullName          String
+  bio               String?  @db.Text
+  personality       String?  @db.Text
   profileImageUrl   String?
   reputationScore   Decimal  @default(0) @db.Decimal(3, 2)
   createdAt         DateTime @default(now())

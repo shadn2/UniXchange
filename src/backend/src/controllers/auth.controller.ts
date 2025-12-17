@@ -143,7 +143,7 @@ export const getCurrentUser = asyncHandler(async (req: Request, res: Response) =
     return;
   }
   
-  const user = await authService.getUserById(userId);
+  const user = await authService.getUserByIdForAuth(userId);
   
   if (!user) {
     res.status(404).json({ message: 'User not found' });

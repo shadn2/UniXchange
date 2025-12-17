@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { verifyAccessToken } from '../utils/jwt';
-import { getUserById } from '../services/auth.service';
+import { getUserByIdForAuth } from '../services/auth.service';
 
 // Extend Express Request type to include user
 declare global {
@@ -51,7 +51,7 @@ export const authenticate = async (
     }
 
     // Get user from database
-    const user = await getUserById(payload.userId);
+    const user = await getUserByIdForAuth(payload.userId);
     
     if (!user) {
       res.status(401).json({
@@ -102,7 +102,7 @@ export const optionalAuthenticate = async (
     const payload = verifyAccessToken(token);
     
     if (payload) {
-      const user = await getUserById(payload.userId);
+      const user = await getUserByIdForAuth(payload.userId);
       if (user) {
         req.user = {
           id: user.id,

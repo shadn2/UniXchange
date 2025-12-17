@@ -1,0 +1,141 @@
+import axios from 'axios';
+import { Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
+
+// Base API URL - change this to your actual backend URL
+const API_BASE_URL = 'http://localhost:3000/api/v1';
+
+// Create axios instance
+const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Token storage keys
+const ACCESS_TOKEN_KEY = 'access_token';
+const REFRESH_TOKEN_KEY = 'refresh_token';
+
+// In-memory storage for web (fallback)
+let webTokens: { accessToken: string | null; refreshToken: string | null } = {
+  accessToken: null,
+  refreshToken: null,
+};
+
+/**
+ * Check if we can use SecureStore (only works on native)
+ */
+const canUseSecureStore = Platform.OS !== 'web';
+
+/**
+ * Store tokens securely (uses SecureStore on native, localStorage on web)
+ */
+export const storeTokens = async (accessToken: string, refreshToken: string) => {
+  if (canUseSecureStore) {
+    await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, accessToken);
+    await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, refreshToken);
+  } else {
+    // Web fallback - use localStorage
+    localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+    localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+    webTokens = { accessToken, refreshToken };
+  }
+};
+
+/**
+ * Get access token
+ */
+export const getAccessToken = async (): Promise<string | null> => {
+  if (canUseSecureStore) {
+    return await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
+  } else {
+    // Web fallback
+    return localStorage.getItem(ACCESS_TOKEN_KEY) || webTokens.accessToken;
+  }
+};
+
+/**
+ * Get refresh token
+ */
+export const getRefreshToken = async (): Promise<string | null> => {
+  if (canUseSecureStore) {
+    return await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+  } else {
+    // Web fallback
+    return localStorage.getItem(REFRESH_TOKEN_KEY) || webTokens.refreshToken;
+  }
+};
+
+/**
+ * Clear all tokens (logout)
+ */
+export const clearTokens = async () => {
+  if (canUseSecureStore) {
+    await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
+    await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
+  } else {
+    // Web fallback
+    localStorage.removeItem(ACCESS_TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    webTokens = { accessToken: null, refreshToken: null };
+  }
+};
+
+// Request interceptor to add auth token
+apiClient.interceptors.request.use(
+  async (config) => {
+    const token = await getAccessToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Response interceptor to handle token refresh
+apiClient.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+
+    // If 401 and we haven't retried yet, try to refresh token
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+
+      try {
+        const refreshToken = await getRefreshToken();
+        if (!refreshToken) {
+          // No refresh token, user needs to login
+          await clearTokens();
+          throw error;
+        }
+
+        // Try to refresh the access token
+        const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
+          refreshToken,
+        });
+
+        const { accessToken } = response.data;
+        // Store the new access token using our helper function
+        await storeTokens(accessToken, refreshToken);
+
+        // Retry the original request with new token
+        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+        return apiClient(originalRequest);
+      } catch (refreshError) {
+        // Refresh failed, clear tokens and throw error
+        await clearTokens();
+        throw refreshError;
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
+
+export default apiClient;
