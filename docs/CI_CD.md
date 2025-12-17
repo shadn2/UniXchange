@@ -27,7 +27,7 @@ Automated testing and building pipeline using GitLab CI/CD.
 
 ## Test Results
 
-Current status: **19/19 tests passing** ✅
+Current status: **19/19 tests passing** 
 
 - Health checks: 1 test
 - API routes: 2 tests
@@ -56,12 +56,12 @@ npx tsc --noEmit
 
 ## CI/CD Features
 
-✅ Automatic testing on every push
-✅ TypeScript compilation checks
-✅ Code coverage reports
-✅ Security vulnerability scanning
-✅ Caching for faster builds
-✅ Runs only on changed files (optimized)
+ Automatic testing on every push
+ TypeScript compilation checks
+ Code coverage reports
+ Security vulnerability scanning
+ Caching for faster builds
+ Runs only on changed files (optimized)
 
 ## Coverage Reports
 
@@ -80,16 +80,16 @@ Test coverage reports are generated and available in GitLab's coverage tab after
 - `Repository > Graphs > CI/CD Charts` - Visual analytics
 
 **What Can be Verified:**
-- ✅ Automated testing runs on every commit
-- ✅ All tests passing (19/19)
-- ✅ Code coverage reporting
-- ✅ Security vulnerability scanning
-- ✅ TypeScript compilation checks
-- ✅ Multi-stage pipeline (lint → test → build → security)
-- ✅ PostgreSQL integration in CI environment
-- ✅ Artifact management (coverage reports, build outputs)
-- ✅ Smart caching for performance
-- ✅ Branch-specific workflows
+-  Automated testing runs on every commit
+-  All tests passing (19/19)
+-  Code coverage reporting
+-  Security vulnerability scanning
+-  TypeScript compilation checks
+-  Multi-stage pipeline (lint → test → build → security)
+-  PostgreSQL integration in CI environment
+-  Artifact management (coverage reports, build outputs)
+-  Smart caching for performance
+-  Branch-specific workflows
 
 **Pipeline Artifacts Retention:**
 - Coverage reports: 30 days
