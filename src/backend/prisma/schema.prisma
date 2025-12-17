@@ -89,6 +89,7 @@ model Listing {
   title           String
   description     String
   price           Decimal  @db.Decimal(10, 2)
+  condition       ItemCondition @default(USED)
   status          ListingStatus @default(ACTIVE)
   images          String[] // Array of image URLs
   campusLocation  String?
@@ -221,6 +222,13 @@ enum ListingStatus {
   RESERVED
   SOLD
   CLOSED
+}
+
+enum ItemCondition {
+  NEW
+  LIKE_NEW
+  USED
+  WORN
 }
 
 enum ReservationStatus {

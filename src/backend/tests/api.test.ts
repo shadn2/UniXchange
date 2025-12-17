@@ -19,13 +19,6 @@ describe('API Routes', () => {
     expect(response.status).toBe(404);
     expect(response.body).toHaveProperty('error', 'Route not found');
   });
-
-  it('should return 501 for unimplemented listing routes', async () => {
-    const response = await request(app).get('/api/v1/listings');
-    
-    expect(response.status).toBe(501);
-    expect(response.body).toHaveProperty('message', 'Not implemented yet');
-  });
 });
 
 describe('Auth API', () => {
@@ -208,3 +201,132 @@ describe('User Profile API', () => {
   });
 });
 
+describe('Listing API', () => {
+  describe('GET /api/v1/listings', () => {
+    it('should return empty listings for public access', async () => {
+      const response = await request(app).get('/api/v1/listings');
+      
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveProperty('success', true);
+      expect(response.body).toHaveProperty('data');
+      expect(Array.isArray(response.body.data)).toBe(true);
+      expect(response.body).toHaveProperty('pagination');
+    });
+
+    it('should reject invalid page parameter', async () => {
+      const response = await request(app).get('/api/v1/listings?page=invalid');
+      
+      expect(response.status).toBe(400);
+      expect(response.body).toHaveProperty('success', false);
+    });
+
+    it('should reject invalid price range', async () => {
+      const response = await request(app).get('/api/v1/listings?minPrice=abc');
+      
+      expect(response.status).toBe(400);
+      expect(response.body).toHaveProperty('success', false);
+    });
+  });
+
+  describe('POST /api/v1/listings', () => {
+    it('should reject unauthenticated request', async () => {
+      const response = await request(app)
+        .post('/api/v1/listings')
+        .send({
+          title: 'Test Item',
+          description: 'Test description for the item',
+          price: 25.99,
+          condition: 'USED',
+          categoryId: '123e4567-e89b-12d3-a456-426614174000',
+          images: ['https://example.com/image.jpg'],
+        });
+      
+      expect(response.status).toBe(401);
+    });
+
+    it('should reject request with missing title', async () => {
+      const response = await request(app)
+        .post('/api/v1/listings')
+        .set('Authorization', 'Bearer invalid-token')
+        .send({
+          description: 'Test description',
+          price: 25.99,
+        });
+      
+      expect(response.status).toBe(401); // Invalid token will fail auth first
+    });
+
+    it('should reject request with invalid price', async () => {
+      const response = await request(app)
+        .post('/api/v1/listings')
+        .set('Authorization', 'Bearer invalid-token')
+        .send({
+          title: 'Test Item',
+          description: 'Test description for the item',
+          price: -5,
+          condition: 'USED',
+          categoryId: '123e4567-e89b-12d3-a456-426614174000',
+          images: ['https://example.com/image.jpg'],
+        });
+      
+      expect(response.status).toBe(401); // Invalid token will fail auth first
+    });
+  });
+
+  describe('GET /api/v1/listings/:id', () => {
+    it('should return 404 for non-existent listing', async () => {
+      const response = await request(app).get('/api/v1/listings/123e4567-e89b-12d3-a456-426614174000');
+      
+      expect(response.status).toBe(404);
+      expect(response.body).toHaveProperty('success', false);
+      expect(response.body).toHaveProperty('message', 'Listing not found');
+    });
+
+    it('should reject invalid UUID format', async () => {
+      const response = await request(app).get('/api/v1/listings/invalid-id');
+      
+      expect(response.status).toBe(400);
+      expect(response.body).toHaveProperty('message', 'Invalid listing ID format');
+    });
+  });
+
+  describe('PUT /api/v1/listings/:id', () => {
+    it('should reject unauthenticated request', async () => {
+      const response = await request(app)
+        .put('/api/v1/listings/123e4567-e89b-12d3-a456-426614174000')
+        .send({
+          title: 'Updated Title',
+        });
+      
+      expect(response.status).toBe(401);
+    });
+
+    it('should reject invalid UUID format', async () => {
+      const response = await request(app)
+        .put('/api/v1/listings/invalid-id')
+        .set('Authorization', 'Bearer invalid-token')
+        .send({
+          title: 'Updated Title',
+        });
+      
+      expect(response.status).toBe(401); // Invalid token will fail auth first
+    });
+  });
+
+  describe('DELETE /api/v1/listings/:id', () => {
+    it('should reject unauthenticated request', async () => {
+      const response = await request(app)
+        .delete('/api/v1/listings/123e4567-e89b-12d3-a456-426614174000');
+      
+      expect(response.status).toBe(401);
+    });
+
+    it('should reject invalid UUID format', async () => {
+      const response = await request(app)
+        .delete('/api/v1/listings/invalid-id')
+        .set('Authorization', 'Bearer invalid-token');
+      
+      expect(response.status).toBe(401); // Invalid token will fail auth first
+    });
+  });
+});

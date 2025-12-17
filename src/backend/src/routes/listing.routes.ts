@@ -1,26 +1,35 @@
 import { Router } from 'express';
+import { listingController } from '../controllers';
+import { authenticate } from '../middleware';
 
 const router = Router();
 
-// Listing routes
-router.get('/', (req, res) => {
-  res.status(501).json({ message: 'Not implemented yet' });
-});
+/**
+ * Protected routes (require authentication) - Must come BEFORE /:id route
+ */
+// Get current user's listings
+router.get('/me/listings', authenticate, listingController.getMyListings);
 
-router.post('/', (req, res) => {
-  res.status(501).json({ message: 'Not implemented yet' });
-});
+// Create a new listing
+router.post('/', authenticate, listingController.createListing);
 
-router.get('/:id', (req, res) => {
-  res.status(501).json({ message: 'Not implemented yet' });
-});
+/**
+ * Public routes
+ */
+// Get all listings (with filters and pagination)
+router.get('/', listingController.getAllListings);
 
-router.put('/:id', (req, res) => {
-  res.status(501).json({ message: 'Not implemented yet' });
-});
+// Get single listing by ID
+router.get('/:id', listingController.getListingById);
 
-router.delete('/:id', (req, res) => {
-  res.status(501).json({ message: 'Not implemented yet' });
-});
+/**
+ * Protected routes for specific listing operations
+ */
+// Update a listing
+router.put('/:id', authenticate, listingController.updateListing);
+
+// Delete a listing
+router.delete('/:id', authenticate, listingController.deleteListing);
 
 export default router;
+
