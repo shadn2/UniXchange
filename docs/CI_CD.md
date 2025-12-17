@@ -72,3 +72,26 @@ Test coverage reports are generated and available in GitLab's coverage tab after
 - **All branches**: Lint and test on file changes
 - **main/develop**: Full test suite + security audit
 - **Manual**: Can be triggered manually from GitLab UI
+
+
+**Pipeline History**: All CI/CD runs are visible in GitLab under:
+- `CI/CD > Pipelines` - Shows every run with timestamps and results
+- `CI/CD > Jobs` - Individual job logs and artifacts
+- `Repository > Graphs > CI/CD Charts` - Visual analytics
+
+**What Can be Verified:**
+- ✅ Automated testing runs on every commit
+- ✅ All tests passing (19/19)
+- ✅ Code coverage reporting
+- ✅ Security vulnerability scanning
+- ✅ TypeScript compilation checks
+- ✅ Multi-stage pipeline (lint → test → build → security)
+- ✅ PostgreSQL integration in CI environment
+- ✅ Artifact management (coverage reports, build outputs)
+- ✅ Smart caching for performance
+- ✅ Branch-specific workflows
+
+**Pipeline Artifacts Retention:**
+- Coverage reports: 30 days
+- Build outputs: 7 days
+- Job logs: Permanent

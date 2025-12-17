@@ -1,30 +1,96 @@
-# CA400 template repo
+# UniXchange
 
-This is a template for CA400 projects.
+[![Pipeline Status](https://gitlab.computing.dcu.ie/2026-csc1097-shadn2-mostofa2/badges/main/pipeline.svg)](https://gitlab.computing.dcu.ie/2026-csc1097-shadn2-mostofa2/pipelines)
+[![Coverage Report](https://gitlab.computing.dcu.ie/2026-csc1097-shadn2-mostofa2/badges/main/coverage.svg)](https://gitlab.computing.dcu.ie/2026-csc1097-shadn2-mostofa2/-/graphs/main/charts)
 
-## 1. Create your repo
+> A peer-to-peer marketplace for university students to buy, sell, and exchange items within their campus community.
 
-One person from your project team should fork this repo, then add other teammates as project members on GitLab.
+## 🚀 Features
 
-## 2. Name your repo appropriately
+### Implemented ✅
+- **User Authentication** - Register, login, OTP verification, refresh tokens
+- **User Profiles** - View and update profiles with bio and personality traits
+- **Mobile App** - React Native + Expo with full authentication flow
+- **Automated Testing** - 19 comprehensive tests covering all endpoints
+- **CI/CD Pipeline** - Automated linting, testing, building, and security scans
 
-The name of your project must be of the form `2024-ca400-XXXXXXX`, where "`XXXXXXX`"
-should be replaced with your usernames (e.g. `2024-ca400-sblott-pclarke`).
-**Note** that the year should be set as appropriate to your year of study. For example, in the
-2022/2023 academic year this would change to '2023-ca400-sblott-pclarke'), 
-in the 2023/2024 academic year this would change to '2024-ca400-sblott-pclarke'), etc. 
+### In Progress 🚧
+- **Listings** - Create, browse, and manage marketplace items
+- **Image Uploads** - Profile pictures and listing images with MinIO
+- **Search & Filters** - Find items by category, price, and location
 
-It is the *name of your repo* which matters (not the name of your project).
+### Planned 📋
+- **Messaging** - Real-time chat between buyers and sellers
+- **Ratings & Reviews** - Trust system for users
+- **Push Notifications** - Alerts for messages and listing updates
 
-You can change the name of your repo on GitLab under:
+## 🏗️ Project Structure
 
-- Settings / General / Advanced / Change path
+```
+src/
+├── backend/          # Node.js + Express + Prisma
+│   ├── src/          # Source code
+│   ├── tests/        # Jest test suites (19 tests)
+│   └── prisma/       # Database schema & migrations
+└── mobile/           # React Native + Expo
+    └── src/          # Screens, navigation, API client
+```
 
-It looks like this:
+## 🧪 Testing & Quality
 
-![change-repo-path](./res/repo-change-path.png "Change repo path.")
+**Test Coverage:** 19/19 passing ✅
+- Health checks
+- Authentication API (register, login, OTP, tokens)
+- User profile API (get, update, validation)
 
-You should replace all of this file with a README describing your own project.
+**CI/CD Pipeline:**
+- ✅ Automated linting (TypeScript compilation)
+- ✅ Automated testing with PostgreSQL
+- ✅ Build verification
+- ✅ Security audits (npm audit)
+- ✅ Coverage reporting
 
-## Additional resources
+See [CI/CD Documentation](./docs/CI_CD.md) for details.
+
+## 📚 Documentation
+
+- [Setup Guide](./SETUP_GUIDE.md) - Quick start for team members
+- [Testing Guide](./TESTING_GUIDE.md) - How to run and write tests
+- [Architecture](./ARCHITECTURE.md) - System design and structure
+- [CI/CD Pipeline](./docs/CI_CD.md) - Automated testing and deployment
+
+## 🛠️ Tech Stack
+
+**Backend:**
+- Node.js + Express + TypeScript
+- PostgreSQL + Prisma ORM
+- JWT authentication + OTP verification
+- Jest + Supertest for testing
+
+**Mobile:**
+- React Native + Expo
+- Zustand for state management
+- React Navigation
+- Axios for API calls
+
+**DevOps:**
+- Docker + Docker Compose
+- GitLab CI/CD
+- MinIO for object storage
+- PostgreSQL 15
+
+## 📊 Project Status
+
+**Current Sprint:** Testing & CI/CD ✅  
+**Next Sprint:** Listings Feature 🚧  
+**Last Updated:** December 17, 2025
+
+## 👥 Team
+
+- Student 1 (shadn2)
+- Student 2 (mostofa2)
+
+## 📄 License
+
+DCU CSC1097 Project - 2026
 
