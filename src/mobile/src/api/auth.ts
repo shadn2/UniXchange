@@ -1,4 +1,4 @@
-import apiClient, { storeTokens, clearTokens } from './client';
+import apiClient, { storeTokens, clearTokens, getRefreshToken } from './client';
 
 export interface RegisterData {
   email: string;
@@ -82,7 +82,8 @@ export const login = async (data: LoginData): Promise<AuthResponse> => {
  */
 export const logout = async () => {
   try {
-    await apiClient.post('/auth/logout');
+    const refreshToken = await getRefreshToken();
+    await apiClient.post('/auth/logout', { refreshToken });
   } finally {
     // Clear tokens regardless of API response
     await clearTokens();

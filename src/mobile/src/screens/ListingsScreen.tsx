@@ -42,7 +42,7 @@ export default function ListingsScreen({ navigation }: ListingsScreenProps) {
     loadListings();
   };
 
-  const handleConditionFilter = (condition: string) => {
+  const handleConditionFilter = (condition: 'NEW' | 'LIKE_NEW' | 'USED' | 'WORN') => {
     if (selectedCondition === condition) {
       setSelectedCondition(null);
     } else {
