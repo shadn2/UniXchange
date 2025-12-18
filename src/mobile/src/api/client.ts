@@ -2,8 +2,18 @@ import axios from 'axios';
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
-// Base API URL - change this to your actual backend URL
-const API_BASE_URL = 'http://localhost:3000/api/v1';
+// Base API URL - Android emulator uses 10.0.2.2 to access host machine's localhost
+const getApiBaseUrl = () => {
+  if (Platform.OS === 'android') {
+    // For Android emulator, use 10.0.2.2 to access host machine
+    // For physical device, replace with your machine's IP address (e.g., http://192.168.1.100:3000)
+    return 'http://10.0.2.2:3000/api/v1';
+  }
+  // For iOS simulator and web
+  return 'http://localhost:3000/api/v1';
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 // Create axios instance
 const apiClient = axios.create({

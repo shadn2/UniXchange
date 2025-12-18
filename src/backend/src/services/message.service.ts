@@ -163,6 +163,7 @@ export class MessageService {
               profileImageUrl: true,
             },
           },
+          messages: true,
         },
       });
     }

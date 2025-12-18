@@ -26,27 +26,38 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
   const [messageText, setMessageText] = useState('');
   const [sending, setSending] = useState(false);
   const flatListRef = useRef<FlatList>(null);
+  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const isInitialLoad = useRef(true);
 
   useEffect(() => {
     loadChat();
     
+    // Set up polling to check for new messages every 3 seconds
+    pollingIntervalRef.current = setInterval(() => {
+      loadChat(true); // Silent mode for polling
+    }, 3000);
+    
     return () => {
       clearCurrentChat();
+      // Clean up polling interval when leaving the screen
+      if (pollingIntervalRef.current) {
+        clearInterval(pollingIntervalRef.current);
+      }
     };
   }, [chatId]);
 
   useEffect(() => {
     // Scroll to bottom when messages change
-    if (currentChat && currentChat.messages.length > 0) {
+    if (currentChat && currentChat.messages && currentChat.messages.length > 0) {
       setTimeout(() => {
         flatListRef.current?.scrollToEnd({ animated: true });
       }, 100);
     }
-  }, [currentChat?.messages.length]);
+  }, [currentChat?.messages?.length]);
 
-  const loadChat = async () => {
+  const loadChat = async (silent = false) => {
     try {
-      await fetchChatById(chatId);
+      await fetchChatById(chatId, silent);
     } catch (err) {
       console.error('Failed to load chat:', err);
     }
@@ -157,7 +168,7 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
       {/* Messages */}
       <FlatList
         ref={flatListRef}
-        data={currentChat.messages}
+        data={currentChat.messages || []}
         renderItem={renderMessage}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.messagesList}

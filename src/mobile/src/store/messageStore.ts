@@ -53,8 +53,10 @@ export const useMessageStore = create<MessageState>((set, get) => ({
     }
   },
 
-  fetchChatById: async (chatId: string) => {
-    set({ isLoading: true, error: null });
+  fetchChatById: async (chatId: string, silent = false) => {
+    if (!silent) {
+      set({ isLoading: true, error: null });
+    }
     try {
       const chat = await messageAPI.getChatById(chatId);
       set({ currentChat: chat, isLoading: false });
