@@ -1,6 +1,6 @@
 # UniXchange
 
-[![Pipeline Status](https://gitlab.computing.dcu.ie/2026-csc1097-shadn2-mostofa2/badges/main/pipeline.svg)](https://gitlab.computing.dcu.ie/2026-csc1097-shadn2-mostofa2/pipelines)
+[![Pipeline Status](https://gitlab.computing.dcu.ie/2026-csc1097-shadn2-mostofa2/badges/main/pipeline.svg)](https://gitlab.computing.dcu.ie/shadn2/2026-csc1097-shadn2-mostofa2/-/pipelines)
 
 
 > A peer-to-peer marketplace for university students to buy, sell, and exchange items within their campus community.
