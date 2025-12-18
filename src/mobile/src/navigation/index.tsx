@@ -16,6 +16,8 @@ import ListingsScreen from '../screens/ListingsScreen';
 import CreateListingScreen from '../screens/CreateListingScreen';
 import EditListingScreen from '../screens/EditListingScreen';
 import ListingDetailsScreen from '../screens/ListingDetailsScreen';
+import ConversationsScreen from '../screens/ConversationsScreen';
+import ChatScreen from '../screens/ChatScreen';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const MainStack = createNativeStackNavigator<MainStackParamList>();
@@ -70,6 +72,20 @@ function MainNavigator() {
         component={ListingDetailsScreen}
         options={{
           title: 'Listing Details',
+        }}
+      />
+      <MainStack.Screen 
+        name="Conversations" 
+        component={ConversationsScreen}
+        options={{
+          title: 'Messages',
+        }}
+      />
+      <MainStack.Screen 
+        name="Chat" 
+        component={ChatScreen}
+        options={{
+          title: 'Chat',
         }}
       />
       <MainStack.Screen 

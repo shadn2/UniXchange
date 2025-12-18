@@ -11,4 +11,6 @@ export type MainStackParamList = {
   CreateListing: undefined;
   EditListing: { listingId: string };
   ListingDetails: { listingId: string };
+  Conversations: undefined;
+  Chat: { chatId: string };
 };

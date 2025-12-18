@@ -65,6 +65,15 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           >
             Create Listing
           </Button>
+
+          <Button
+            mode="contained"
+            icon="message"
+            onPress={() => navigation.navigate('Conversations')}
+            style={styles.actionButton}
+          >
+            Messages
+          </Button>
           
           <Button
             mode="contained"
@@ -90,9 +99,6 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
       <Card style={styles.card}>
         <Card.Title title="Coming Soon" />
         <Card.Content>
-          <Text variant="bodyMedium" style={styles.comingSoonText}>
-            • Real-time messaging
-          </Text>
           <Text variant="bodyMedium" style={styles.comingSoonText}>
             • User ratings & reviews
           </Text>

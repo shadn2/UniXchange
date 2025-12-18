@@ -13,7 +13,7 @@ type ListingsScreenProps = {
 export default function ListingsScreen({ navigation }: ListingsScreenProps) {
   const { listings, isLoading, pagination, fetchListings, clearError } = useListingStore();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCondition, setSelectedCondition] = useState<string | null>(null);
+  const [selectedCondition, setSelectedCondition] = useState<'NEW' | 'LIKE_NEW' | 'USED' | 'WORN' | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {

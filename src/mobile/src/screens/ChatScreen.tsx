@@ -1,0 +1,284 @@
+import React, { useEffect, useState, useRef } from 'react';
+import { View, StyleSheet, FlatList, KeyboardAvoidingView, Platform } from 'react-native';
+import {
+  Text,
+  TextInput,
+  IconButton,
+  ActivityIndicator,
+  Card,
+  Avatar,
+} from 'react-native-paper';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RouteProp } from '@react-navigation/native';
+import { MainStackParamList } from '../navigation/types';
+import { useMessageStore, useAuthStore } from '../store';
+import { Message } from '../api/message';
+
+type ChatScreenProps = {
+  navigation: NativeStackNavigationProp<MainStackParamList, 'Chat'>;
+  route: RouteProp<MainStackParamList, 'Chat'>;
+};
+
+export default function ChatScreen({ navigation, route }: ChatScreenProps) {
+  const { chatId } = route.params;
+  const { currentChat, isLoading, fetchChatById, sendMessage, clearCurrentChat } = useMessageStore();
+  const { user } = useAuthStore();
+  const [messageText, setMessageText] = useState('');
+  const [sending, setSending] = useState(false);
+  const flatListRef = useRef<FlatList>(null);
+
+  useEffect(() => {
+    loadChat();
+    
+    return () => {
+      clearCurrentChat();
+    };
+  }, [chatId]);
+
+  useEffect(() => {
+    // Scroll to bottom when messages change
+    if (currentChat && currentChat.messages.length > 0) {
+      setTimeout(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+    }
+  }, [currentChat?.messages.length]);
+
+  const loadChat = async () => {
+    try {
+      await fetchChatById(chatId);
+    } catch (err) {
+      console.error('Failed to load chat:', err);
+    }
+  };
+
+  const handleSend = async () => {
+    if (!messageText.trim() || sending) return;
+
+    const textToSend = messageText.trim();
+    setMessageText('');
+    setSending(true);
+
+    try {
+      await sendMessage(chatId, textToSend);
+    } catch (err) {
+      console.error('Failed to send message:', err);
+      // Restore message text on error
+      setMessageText(textToSend);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const renderMessage = ({ item }: { item: Message }) => {
+    const isMyMessage = item.senderId === user?.id;
+
+    return (
+      <View
+        style={[
+          styles.messageContainer,
+          isMyMessage ? styles.myMessageContainer : styles.theirMessageContainer,
+        ]}
+      >
+        {!isMyMessage && (
+          <Avatar.Image
+            size={32}
+            source={{ uri: item.sender.profileImageUrl || 'https://via.placeholder.com/32' }}
+            style={styles.avatar}
+          />
+        )}
+        
+        <View
+          style={[
+            styles.messageBubble,
+            isMyMessage ? styles.myMessageBubble : styles.theirMessageBubble,
+          ]}
+        >
+          {!isMyMessage && (
+            <Text variant="bodySmall" style={styles.senderName}>
+              {item.sender.fullName}
+            </Text>
+          )}
+          <Text variant="bodyMedium" style={styles.messageText}>
+            {item.content}
+          </Text>
+          <Text variant="bodySmall" style={styles.messageTime}>
+            {new Date(item.createdAt).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </Text>
+        </View>
+      </View>
+    );
+  };
+
+  if (isLoading || !currentChat) {
+    return (
+      <View style={styles.centerContainer}>
+        <ActivityIndicator size="large" />
+        <Text style={styles.loadingText}>Loading chat...</Text>
+      </View>
+    );
+  }
+
+  const otherUser = currentChat.buyer.id === user?.id ? currentChat.seller : currentChat.buyer;
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={90}
+    >
+      {/* Listing Header */}
+      <Card
+        style={styles.listingCard}
+        onPress={() => navigation.navigate('ListingDetails', { listingId: currentChat.listing.id })}
+      >
+        <Card.Content style={styles.listingContent}>
+          <Avatar.Image
+            size={40}
+            source={{ uri: currentChat.listing.images[0] || 'https://via.placeholder.com/40' }}
+          />
+          <View style={styles.listingInfo}>
+            <Text variant="bodySmall" style={styles.listingLabel}>
+              Listing
+            </Text>
+            <Text variant="titleSmall" numberOfLines={1}>
+              {currentChat.listing.title}
+            </Text>
+            <Text variant="bodySmall" style={styles.listingPrice}>
+              €{Number(currentChat.listing.price).toFixed(2)}
+            </Text>
+          </View>
+        </Card.Content>
+      </Card>
+
+      {/* Messages */}
+      <FlatList
+        ref={flatListRef}
+        data={currentChat.messages}
+        renderItem={renderMessage}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.messagesList}
+        onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: false })}
+      />
+
+      {/* Input */}
+      <View style={styles.inputContainer}>
+        <TextInput
+          mode="outlined"
+          placeholder="Type a message..."
+          value={messageText}
+          onChangeText={setMessageText}
+          style={styles.input}
+          multiline
+          maxLength={2000}
+          onSubmitEditing={handleSend}
+          disabled={sending}
+        />
+        <IconButton
+          icon="send"
+          size={24}
+          onPress={handleSend}
+          disabled={!messageText.trim() || sending}
+          loading={sending}
+          style={styles.sendButton}
+        />
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: 10,
+  },
+  listingCard: {
+    margin: 8,
+  },
+  listingContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  listingInfo: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  listingLabel: {
+    opacity: 0.6,
+    textTransform: 'uppercase',
+  },
+  listingPrice: {
+    fontWeight: '600',
+    color: '#6200ee',
+    marginTop: 2,
+  },
+  messagesList: {
+    padding: 12,
+  },
+  messageContainer: {
+    flexDirection: 'row',
+    marginVertical: 4,
+    maxWidth: '80%',
+  },
+  myMessageContainer: {
+    alignSelf: 'flex-end',
+  },
+  theirMessageContainer: {
+    alignSelf: 'flex-start',
+  },
+  avatar: {
+    marginRight: 8,
+  },
+  messageBubble: {
+    borderRadius: 16,
+    padding: 12,
+    maxWidth: '100%',
+  },
+  myMessageBubble: {
+    backgroundColor: '#6200ee',
+  },
+  theirMessageBubble: {
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  senderName: {
+    fontWeight: '600',
+    marginBottom: 4,
+    opacity: 0.7,
+  },
+  messageText: {
+    color: '#000',
+  },
+  messageTime: {
+    marginTop: 4,
+    opacity: 0.6,
+    fontSize: 11,
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    padding: 8,
+    backgroundColor: '#fff',
+    borderTopWidth: 1,
+    borderTopColor: '#e0e0e0',
+  },
+  input: {
+    flex: 1,
+    maxHeight: 100,
+  },
+  sendButton: {
+    marginLeft: 4,
+  },
+});

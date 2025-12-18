@@ -13,7 +13,7 @@ import {
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
 import { MainStackParamList } from '../navigation/types';
-import { useListingStore, useAuthStore } from '../store';
+import { useListingStore, useAuthStore, useMessageStore } from '../store';
 
 type ListingDetailsScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, 'ListingDetails'>;
@@ -26,6 +26,7 @@ export default function ListingDetailsScreen({
 }: ListingDetailsScreenProps) {
   const { listingId } = route.params;
   const { currentListing, isLoading, fetchListingById, deleteListing } = useListingStore();
+  const { createChat } = useMessageStore();
   const { user } = useAuthStore();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
@@ -65,21 +66,13 @@ export default function ListingDetailsScreen({
     );
   };
 
-  const handleContactSeller = () => {
-    Alert.alert(
-      'Contact Seller',
-      `Would you like to message ${currentListing?.seller.fullName}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Send Message',
-          onPress: () => {
-            // TODO: Navigate to messaging screen when implemented
-            Alert.alert('Coming Soon', 'Messaging feature is under development');
-          },
-        },
-      ]
-    );
+  const handleContactSeller = async () => {
+    try {
+      const chat = await createChat(listingId);
+      navigation.navigate('Chat', { chatId: chat.id });
+    } catch (err: any) {
+      Alert.alert('Error', err.message || 'Failed to start conversation');
+    }
   };
 
   if (isLoading || !currentListing) {

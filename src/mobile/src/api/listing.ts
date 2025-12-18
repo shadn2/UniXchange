@@ -16,6 +16,7 @@ export interface Listing {
     fullName: string;
     profileImageUrl?: string;
     reputationScore: number;
+    bio?: string;
   };
   category: {
     id: string;

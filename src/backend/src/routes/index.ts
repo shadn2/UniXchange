@@ -3,6 +3,7 @@ import authRoutes from './auth.routes';
 import userRoutes from './user.routes';
 import listingRoutes from './listing.routes';
 import categoryRoutes from './category.routes';
+import messageRoutes from './message.routes';
 
 const router = Router();
 
@@ -11,5 +12,6 @@ router.use('/auth', authRoutes);
 router.use('/users', userRoutes);
 router.use('/listings', listingRoutes);
 router.use('/categories', categoryRoutes);
+router.use('/messages', messageRoutes);
 
 export default router;
