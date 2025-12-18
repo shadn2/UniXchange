@@ -9,5 +9,6 @@ export type MainStackParamList = {
   Profile: undefined;
   Listings: undefined;
   CreateListing: undefined;
+  EditListing: { listingId: string };
   ListingDetails: { listingId: string };
 };

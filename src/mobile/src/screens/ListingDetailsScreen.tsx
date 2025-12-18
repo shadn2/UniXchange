@@ -164,7 +164,7 @@ export default function ListingDetailsScreen({
               </View>
             </View>
             <Text variant="headlineLarge" style={styles.price}>
-              €{currentListing.price.toFixed(2)}
+              €{Number(currentListing.price).toFixed(2)}
             </Text>
           </View>
 
@@ -238,8 +238,7 @@ export default function ListingDetailsScreen({
               mode="contained"
               icon="pencil"
               onPress={() => {
-                // TODO: Navigate to edit screen when implemented
-                Alert.alert('Coming Soon', 'Edit feature is under development');
+                navigation.navigate('EditListing', { listingId });
               }}
               style={styles.actionButton}
             >

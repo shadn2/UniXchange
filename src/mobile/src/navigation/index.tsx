@@ -14,6 +14,7 @@ import HomeScreen from '../screens/HomeScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import ListingsScreen from '../screens/ListingsScreen';
 import CreateListingScreen from '../screens/CreateListingScreen';
+import EditListingScreen from '../screens/EditListingScreen';
 import ListingDetailsScreen from '../screens/ListingDetailsScreen';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
@@ -55,6 +56,13 @@ function MainNavigator() {
         component={CreateListingScreen}
         options={{
           title: 'Create Listing',
+        }}
+      />
+      <MainStack.Screen 
+        name="EditListing" 
+        component={EditListingScreen}
+        options={{
+          title: 'Edit Listing',
         }}
       />
       <MainStack.Screen 

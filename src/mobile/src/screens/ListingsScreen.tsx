@@ -24,7 +24,7 @@ export default function ListingsScreen({ navigation }: ListingsScreenProps) {
     try {
       await fetchListings({
         search: searchQuery || undefined,
-        condition: selectedCondition as any,
+        condition: selectedCondition || undefined,
         status: 'ACTIVE',
       });
     } catch (err) {
@@ -78,7 +78,7 @@ export default function ListingsScreen({ navigation }: ListingsScreenProps) {
         
         <View style={styles.footerRow}>
           <Text variant="titleLarge" style={styles.price}>
-            €{item.price.toFixed(2)}
+            €{Number(item.price).toFixed(2)}
           </Text>
           <Text variant="bodySmall" style={styles.seller}>
             by {item.seller.fullName}

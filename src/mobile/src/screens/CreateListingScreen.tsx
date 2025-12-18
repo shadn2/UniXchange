@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, Alert } from 'react-native';
 import {
   Text,
@@ -8,10 +8,12 @@ import {
   SegmentedButtons,
   ActivityIndicator,
   HelperText,
+  Menu,
 } from 'react-native-paper';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { MainStackParamList } from '../navigation/types';
 import { useListingStore } from '../store';
+import categoryAPI, { Category } from '../api/category';
 
 type CreateListingScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, 'CreateListing'>;
@@ -27,8 +29,29 @@ export default function CreateListingScreen({ navigation }: CreateListingScreenP
   const [campusLocation, setCampusLocation] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [categoryId, setCategoryId] = useState('');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
+  const [categoryMenuVisible, setCategoryMenuVisible] = useState(false);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    loadCategories();
+  }, []);
+
+  const loadCategories = async () => {
+    try {
+      const data = await categoryAPI.getCategories();
+      setCategories(data);
+      setLoadingCategories(false);
+    } catch (err) {
+      console.error('Failed to load categories:', err);
+      Alert.alert('Error', 'Failed to load categories. Please try again.');
+      setLoadingCategories(false);
+    }
+  };
+
+  const selectedCategory = categories.find((c) => c.id === categoryId);
 
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -74,23 +97,9 @@ export default function CreateListingScreen({ navigation }: CreateListingScreenP
         'Your listing has been created!',
         [
           {
-            text: 'View Listing',
+            text: 'OK',
             onPress: () => {
-              navigation.replace('ListingDetails', { listingId: listing.id });
-            },
-          },
-          {
-            text: 'Create Another',
-            onPress: () => {
-              // Reset form
-              setTitle('');
-              setDescription('');
-              setPrice('');
-              setCondition('USED');
-              setCampusLocation('');
-              setImageUrl('');
-              setCategoryId('');
-              setErrors({});
+              navigation.navigate('Home');
             },
           },
         ]
@@ -187,21 +196,49 @@ export default function CreateListingScreen({ navigation }: CreateListingScreenP
             placeholder="e.g., DCU Glasnevin, Building X"
           />
 
-          <TextInput
-            label="Category ID *"
-            value={categoryId}
-            onChangeText={setCategoryId}
-            mode="outlined"
-            style={styles.input}
-            error={!!errors.categoryId}
-            placeholder="UUID of category"
-          />
+          <Text variant="labelLarge" style={styles.label}>
+            Category *
+          </Text>
+          {loadingCategories ? (
+            <ActivityIndicator style={styles.categoryLoader} />
+          ) : (
+            <Menu
+              visible={categoryMenuVisible}
+              onDismiss={() => setCategoryMenuVisible(false)}
+              anchor={
+                <Button
+                  mode="outlined"
+                  onPress={() => setCategoryMenuVisible(true)}
+                  style={[styles.categoryButton, !!errors.categoryId && styles.errorButton]}
+                  contentStyle={styles.categoryButtonContent}
+                  icon="chevron-down"
+                >
+                  {selectedCategory ? selectedCategory.name : 'Select a category'}
+                </Button>
+              }
+            >
+              {categories.map((category) => (
+                <Menu.Item
+                  key={category.id}
+                  onPress={() => {
+                    setCategoryId(category.id);
+                    setCategoryMenuVisible(false);
+                    setErrors((prev) => ({ ...prev, categoryId: '' }));
+                  }}
+                  title={category.name}
+                  leadingIcon={categoryId === category.id ? 'check' : undefined}
+                />
+              ))}
+            </Menu>
+          )}
           <HelperText type="error" visible={!!errors.categoryId}>
             {errors.categoryId}
           </HelperText>
-          <HelperText type="info" visible>
-            Note: Get category ID from database or admin
-          </HelperText>
+          {selectedCategory?.description && (
+            <HelperText type="info" visible>
+              {selectedCategory.description}
+            </HelperText>
+          )}
 
           <Button
             mode="contained"
@@ -248,6 +285,20 @@ const styles = StyleSheet.create({
   },
   segmented: {
     marginBottom: 16,
+  },
+  categoryLoader: {
+    marginVertical: 16,
+  },
+  categoryButton: {
+    marginBottom: 4,
+    justifyContent: 'flex-start',
+  },
+  categoryButtonContent: {
+    justifyContent: 'space-between',
+    flexDirection: 'row-reverse',
+  },
+  errorButton: {
+    borderColor: '#B00020',
   },
   submitButton: {
     marginTop: 24,
