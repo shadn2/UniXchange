@@ -22,11 +22,14 @@ describe('listingStore', () => {
     title: 'Test Listing',
     description: 'Test description',
     price: 50,
-    condition: 'New' as const,
+    condition: 'NEW' as const,
     campusLocation: 'Glasnevin',
     images: [],
     categoryId: 'cat-1',
     userId: 'user-1',
+    status: 'ACTIVE' as const,
+    seller: { id: 'user-1', fullName: 'Test User', reputationScore: 5 },
+    category: { id: 'cat-1', name: 'Electronics' },
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',
   };
@@ -47,6 +50,7 @@ describe('listingStore', () => {
   describe('fetchListings', () => {
     it('should fetch listings successfully', async () => {
       const mockResponse = {
+        success: true,
         data: [mockListing],
         pagination: {
           page: 1,
@@ -94,9 +98,10 @@ describe('listingStore', () => {
         title: 'New Listing',
         description: 'New description',
         price: 100,
-        condition: 'New' as const,
+        condition: 'NEW' as const,
         campusLocation: 'Glasnevin',
         categoryId: 'cat-1',
+        images: [],
       };
 
       mockListingAPI.createListing.mockResolvedValue(mockListing);

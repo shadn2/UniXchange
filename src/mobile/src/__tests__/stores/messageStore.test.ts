@@ -21,9 +21,27 @@ describe('messageStore', () => {
     id: '1',
     listingTitle: 'Test Listing',
     otherUserName: 'Test User',
-    lastMessage: 'Hello',
+    lastMessage: {
+      id: '1',
+      chatId: '1',
+      content: 'Hello',
+      senderId: 'buyer-1',
+      sender: { id: 'buyer-1', fullName: 'Buyer Name' },
+      read: false,
+      createdAt: '2024-01-01T00:00:00.000Z',
+    },
     lastMessageAt: '2024-01-01T00:00:00.000Z',
     unreadCount: 1,
+    listing: { 
+      id: 'listing-1', 
+      title: 'Test Listing',
+      price: 50,
+      images: [],
+      status: 'ACTIVE' as const,
+    },
+    buyer: { id: 'buyer-1', fullName: 'Buyer Name' },
+    seller: { id: 'seller-1', fullName: 'Seller Name' },
+    createdAt: '2024-01-01T00:00:00.000Z',
   };
 
   const mockChat = {
@@ -31,11 +49,15 @@ describe('messageStore', () => {
     listingId: 'listing-1',
     buyerId: 'buyer-1',
     sellerId: 'seller-1',
+    buyer: { id: 'buyer-1', fullName: 'Buyer Name' },
+    seller: { id: 'seller-1', fullName: 'Seller Name' },
     listing: {
       id: 'listing-1',
       title: 'Test Listing',
       price: 50,
       images: [],
+      status: 'ACTIVE' as const,
+      seller: { id: 'seller-1', fullName: 'Seller Name' },
     },
     messages: [
       {
@@ -45,6 +67,8 @@ describe('messageStore', () => {
         content: 'Hello',
         createdAt: '2024-01-01T00:00:00.000Z',
         isRead: false,
+        read: false,
+        sender: { id: 'sender-1', fullName: 'Sender Name' },
       },
     ],
     createdAt: '2024-01-01T00:00:00.000Z',
@@ -139,6 +163,8 @@ describe('messageStore', () => {
         content: 'New message',
         createdAt: '2024-01-01T01:00:00.000Z',
         isRead: false,
+        read: false,
+        sender: { id: 'sender-1', fullName: 'Sender Name' },
       };
 
       mockMessageAPI.sendMessage.mockResolvedValue(newMessage);
