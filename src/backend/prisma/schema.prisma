@@ -24,6 +24,7 @@ model User {
   personality       String?  @db.Text
   profileImageUrl   String?
   reputationScore   Decimal  @default(0) @db.Decimal(3, 2)
+  pushToken         String?  // Expo push notification token
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 

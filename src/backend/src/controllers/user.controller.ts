@@ -104,3 +104,33 @@ export const updateMyProfile = async (req: Request, res: Response) => {
     res.status(500).json({ message: 'Failed to update profile' });
   }
 };
+
+/**
+ * POST /users/me/push-token
+ * Save user's push notification token
+ */
+export const savePushToken = async (req: Request, res: Response) => {
+  try {
+    // @ts-ignore - user is added by auth middleware
+    const userId = req.user?.id;
+    
+    if (!userId) {
+      res.status(401).json({ message: 'Authentication required' });
+      return;
+    }
+
+    const { pushToken } = req.body;
+
+    if (!pushToken) {
+      res.status(400).json({ message: 'Push token is required' });
+      return;
+    }
+
+    await userService.updatePushToken(userId, pushToken);
+
+    res.json({ message: 'Push token saved successfully' });
+  } catch (error) {
+    console.error('Save push token error:', error);
+    res.status(500).json({ message: 'Failed to save push token' });
+  }
+};

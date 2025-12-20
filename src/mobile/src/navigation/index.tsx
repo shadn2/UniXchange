@@ -18,6 +18,7 @@ import EditListingScreen from '../screens/EditListingScreen';
 import ListingDetailsScreen from '../screens/ListingDetailsScreen';
 import ConversationsScreen from '../screens/ConversationsScreen';
 import ChatScreen from '../screens/ChatScreen';
+import RateUserScreen from '../screens/RateUserScreen';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const MainStack = createNativeStackNavigator<MainStackParamList>();
@@ -93,6 +94,13 @@ function MainNavigator() {
         component={ProfileScreen}
         options={{
           title: 'My Profile',
+        }}
+      />
+      <MainStack.Screen 
+        name="RateUser" 
+        component={RateUserScreen}
+        options={{
+          title: 'Rate User',
         }}
       />
     </MainStack.Navigator>

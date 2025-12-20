@@ -1,4 +1,5 @@
 import prisma from '../config/database';
+import notificationService from './notification.service';
 
 export class MessageService {
   /**
@@ -243,9 +244,24 @@ export class MessageService {
     // Verify user is part of this chat
     const chat = await prisma.chat.findUnique({
       where: { id: chatId },
-      select: {
-        buyerId: true,
-        sellerId: true,
+      include: {
+        buyer: {
+          select: {
+            id: true,
+            fullName: true,
+          },
+        },
+        seller: {
+          select: {
+            id: true,
+            fullName: true,
+          },
+        },
+        listing: {
+          select: {
+            title: true,
+          },
+        },
       },
     });
 
@@ -273,6 +289,18 @@ export class MessageService {
         },
       },
     });
+
+    // Send push notification to the receiver
+    const receiverId = senderId === chat.buyerId ? chat.sellerId : chat.buyerId;
+    const senderName = senderId === chat.buyerId ? chat.buyer.fullName : chat.seller.fullName;
+    
+    // Send notification asynchronously (don't wait for it)
+    notificationService.notifyNewMessage(
+      receiverId,
+      senderName,
+      content.substring(0, 100), // Preview first 100 chars
+      chatId
+    ).catch((err) => console.error('Failed to send notification:', err));
 
     return message;
   }

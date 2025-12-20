@@ -13,4 +13,12 @@ export type MainStackParamList = {
   ListingDetails: { listingId: string };
   Conversations: undefined;
   Chat: { chatId: string };
+  RateUser: {
+    reservationId: string;
+    ratedUserId: string;
+    ratedUserName: string;
+    listingTitle: string;
+  };
 };
+
+export type RootStackParamList = AuthStackParamList & MainStackParamList;

@@ -1,26 +1,75 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { View, StyleSheet } from 'react-native';
 import { PaperProvider, ActivityIndicator } from 'react-native-paper';
+import * as Notifications from 'expo-notifications';
 import RootNavigator from './src/navigation';
 import { useAuthStore } from './src/store/authStore';
+import pushNotificationService from './src/services/pushNotifications';
+import client from './src/api/client';
 
 export default function App() {
-  const { checkAuth } = useAuthStore();
+  const { checkAuth, user } = useAuthStore();
   const [isReady, setIsReady] = useState(false);
+  const notificationListener = useRef<any>();
+  const responseListener = useRef<any>();
 
   useEffect(() => {
     initializeApp();
+
+    return () => {
+      pushNotificationService.removeNotificationListeners();
+    };
   }, []);
+
+  useEffect(() => {
+    if (user) {
+      registerForPushNotifications();
+    }
+  }, [user]);
 
   const initializeApp = async () => {
     try {
       await checkAuth();
+      setupNotificationListeners();
     } catch (error) {
       console.error('Failed to check auth:', error);
     } finally {
       setIsReady(true);
     }
+  };
+
+  const registerForPushNotifications = async () => {
+    try {
+      const tokenData = await pushNotificationService.registerForPushNotifications();
+      
+      if (tokenData) {
+        // Save token to backend
+        await client.post('/users/me/push-token', {
+          pushToken: tokenData.token,
+        });
+        console.log('Push token registered:', tokenData.token);
+      }
+    } catch (error) {
+      console.error('Failed to register for push notifications:', error);
+    }
+  };
+
+  const setupNotificationListeners = () => {
+    pushNotificationService.setupNotificationListeners(
+      (notification) => {
+        console.log('Notification received in foreground:', notification);
+      },
+      (response) => {
+        console.log('Notification tapped:', response);
+        // Handle navigation based on notification data
+        const data = response.notification.request.content.data;
+        if (data.type === 'new_message' && data.chatId) {
+          // Navigate to chat screen - you can implement this
+          console.log('Navigate to chat:', data.chatId);
+        }
+      }
+    );
   };
 
   if (!isReady) {

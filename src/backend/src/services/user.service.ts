@@ -94,3 +94,13 @@ export const getUserStats = async (userId: string) => {
     averageRating: avgRating._avg.score ? Number(avgRating._avg.score) : null,
   };
 };
+
+/**
+ * Update user's push notification token
+ */
+export const updatePushToken = async (userId: string, pushToken: string) => {
+  return prisma.user.update({
+    where: { id: userId },
+    data: { pushToken },
+  });
+};

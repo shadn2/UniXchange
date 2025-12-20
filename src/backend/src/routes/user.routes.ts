@@ -7,6 +7,7 @@ const router = Router();
 // Protected routes (authentication required)
 router.get('/me', authenticate, userController.getMyProfile);
 router.put('/me', authenticate, userController.updateMyProfile);
+router.post('/me/push-token', authenticate, userController.savePushToken);
 
 // Public routes
 router.get('/:id', userController.getUserProfile);
