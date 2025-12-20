@@ -68,6 +68,28 @@ backend:test:
     - cd src/backend
     - npm ci
     - npx prisma generate
+    # Create .env file from CI variables
+    - |
+      cat > .env << EOF
+      DATABASE_URL=${DATABASE_URL}
+      JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
+      ACCESS_TOKEN_EXPIRY=${ACCESS_TOKEN_EXPIRY}
+      REFRESH_TOKEN_EXPIRY=${REFRESH_TOKEN_EXPIRY}
+      OTP_EXPIRY_MINUTES=${OTP_EXPIRY_MINUTES}
+      ALLOWED_EMAIL_DOMAINS=${ALLOWED_EMAIL_DOMAINS}
+      EMAIL_SERVICE=${EMAIL_SERVICE}
+      EMAIL_USER=${EMAIL_USER}
+      EMAIL_PASS=${EMAIL_PASS}
+      SMTP_HOST=${SMTP_HOST}
+      SMTP_PORT=${SMTP_PORT}
+      SMTP_FROM=${SMTP_FROM}
+      PORT=${PORT}
+      NODE_ENV=${NODE_ENV}
+      CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}
+      CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET}
+      EOF
   script:
     - npx prisma migrate deploy
     - npm run test:coverage
@@ -137,6 +159,28 @@ all:tests:
     - cd src/backend
     - npm ci
     - npx prisma generate
+    # Create .env file from CI variables
+    - |
+      cat > .env << EOF
+      DATABASE_URL=${DATABASE_URL}
+      JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
+      ACCESS_TOKEN_EXPIRY=${ACCESS_TOKEN_EXPIRY}
+      REFRESH_TOKEN_EXPIRY=${REFRESH_TOKEN_EXPIRY}
+      OTP_EXPIRY_MINUTES=${OTP_EXPIRY_MINUTES}
+      ALLOWED_EMAIL_DOMAINS=${ALLOWED_EMAIL_DOMAINS}
+      EMAIL_SERVICE=${EMAIL_SERVICE}
+      EMAIL_USER=${EMAIL_USER}
+      EMAIL_PASS=${EMAIL_PASS}
+      SMTP_HOST=${SMTP_HOST}
+      SMTP_PORT=${SMTP_PORT}
+      SMTP_FROM=${SMTP_FROM}
+      PORT=${PORT}
+      NODE_ENV=${NODE_ENV}
+      CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}
+      CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET}
+      EOF
   script:
     - npx prisma migrate deploy
     - npm test
