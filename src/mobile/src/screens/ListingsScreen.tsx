@@ -219,7 +219,9 @@ const styles = StyleSheet.create({
   },
   listingCard: {
     marginBottom: 16,
-    elevation: 2,
+    elevation: 4,
+    borderRadius: 12,
+    overflow: 'hidden',
   },
   image: {
     height: 200,
@@ -237,10 +239,12 @@ const styles = StyleSheet.create({
     flex: 1,
     fontWeight: 'bold',
     marginRight: 8,
+    fontSize: 17,
   },
   description: {
     color: '#666',
     marginBottom: 12,
+    lineHeight: 20,
   },
   footerRow: {
     flexDirection: 'row',
@@ -251,6 +255,7 @@ const styles = StyleSheet.create({
   price: {
     color: '#2e7d32',
     fontWeight: 'bold',
+    fontSize: 20,
   },
   seller: {
     color: '#666',
@@ -267,6 +272,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     color: '#666',
+    fontSize: 16,
   },
   emptyContainer: {
     flex: 1,
@@ -277,6 +283,7 @@ const styles = StyleSheet.create({
   emptyText: {
     marginBottom: 8,
     textAlign: 'center',
+    fontWeight: '600',
   },
   emptySubtext: {
     color: '#666',
@@ -293,5 +300,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 16,
     bottom: 16,
+    elevation: 6,
   },
 });

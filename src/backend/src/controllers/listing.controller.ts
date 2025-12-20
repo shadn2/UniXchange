@@ -5,6 +5,19 @@ import {
   updateListingSchema,
   listingQuerySchema,
 } from '../validators';
+import { uploadImage, validateImage, extractPublicId, deleteImage } from '../utils';
+import multer from 'multer';
+
+// Configure multer for memory storage
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB
+    files: 5, // Max 5 images per upload
+  },
+});
+
+export const imageUploadMiddleware = upload.array('images', 5);
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -238,6 +251,172 @@ export async function getMyListings(req: Request, res: Response) {
     res.status(500).json({
       success: false,
       message: 'Failed to fetch your listings',
+    });
+  }
+}
+
+/**
+ * Upload images to a listing
+ * POST /api/v1/listings/:id/images
+ * Accepts JSON body with base64 images: { images: [{ data: string, name: string, type: string }] }
+ */
+export async function uploadListingImages(req: Request, res: Response) {
+  try {
+    const { id } = req.params;
+    const userId = req.user!.id;
+
+    // Validate UUID
+    if (!UUID_REGEX.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid listing ID format',
+      });
+    }
+
+    // Check if images were provided in body (base64 format)
+    const { images } = req.body;
+    if (!images || !Array.isArray(images) || images.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'No images provided',
+      });
+    }
+
+    if (images.length > 5) {
+      return res.status(400).json({
+        success: false,
+        message: 'Maximum 5 images allowed per upload',
+      });
+    }
+
+    // Convert base64 to buffers and validate
+    const imageBuffers: { buffer: Buffer; mimetype: string }[] = [];
+    for (const image of images) {
+      if (!image.data || typeof image.data !== 'string') {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid image data format',
+        });
+      }
+
+      const buffer = Buffer.from(image.data, 'base64');
+      const mimetype = image.type || 'image/jpeg';
+      
+      validateImage(buffer, mimetype);
+      imageBuffers.push({ buffer, mimetype });
+    }
+
+    // Upload images to Cloudinary
+    const uploadPromises = imageBuffers.map(img => uploadImage(img.buffer, 'listings'));
+    const uploadResults = await Promise.all(uploadPromises);
+    const imageUrls = uploadResults.map(result => result.url);
+
+    // Update listing with new image URLs
+    const updatedListing = await listingService.addImagesToListing(id, userId, imageUrls);
+
+    res.json({
+      success: true,
+      data: updatedListing,
+      message: `${imageUrls.length} image(s) uploaded successfully`,
+    });
+  } catch (error: any) {
+    if (error.message === 'Listing not found') {
+      return res.status(404).json({
+        success: false,
+        message: 'Listing not found',
+      });
+    }
+
+    if (error.message === 'Unauthorized to modify this listing') {
+      return res.status(403).json({
+        success: false,
+        message: 'Unauthorized to modify this listing',
+      });
+    }
+
+    if (error.message?.includes('Invalid file type') || error.message?.includes('File too large')) {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    console.error('Error uploading images:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to upload images',
+    });
+  }
+}
+
+/**
+ * Delete an image from a listing
+ * DELETE /api/v1/listings/:id/images
+ */
+export async function deleteListingImage(req: Request, res: Response) {
+  try {
+    const { id } = req.params;
+    const { imageUrl } = req.body;
+    const userId = req.user!.id;
+
+    // Validate UUID
+    if (!UUID_REGEX.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid listing ID format',
+      });
+    }
+
+    if (!imageUrl) {
+      return res.status(400).json({
+        success: false,
+        message: 'Image URL is required',
+      });
+    }
+
+    // Remove image from listing
+    const updatedListing = await listingService.removeImageFromListing(id, userId, imageUrl);
+
+    // Try to delete from Cloudinary (don't fail if this fails)
+    const publicId = extractPublicId(imageUrl);
+    if (publicId) {
+      try {
+        await deleteImage(publicId);
+      } catch (error) {
+        console.error('Failed to delete image from Cloudinary:', error);
+      }
+    }
+
+    res.json({
+      success: true,
+      data: updatedListing,
+      message: 'Image deleted successfully',
+    });
+  } catch (error: any) {
+    if (error.message === 'Listing not found') {
+      return res.status(404).json({
+        success: false,
+        message: 'Listing not found',
+      });
+    }
+
+    if (error.message === 'Unauthorized to modify this listing') {
+      return res.status(403).json({
+        success: false,
+        message: 'Unauthorized to modify this listing',
+      });
+    }
+
+    if (error.message === 'Image not found in listing') {
+      return res.status(404).json({
+        success: false,
+        message: 'Image not found in listing',
+      });
+    }
+
+    res.status(500).json({
+      success: false,
+      message: 'Failed to delete image',
     });
   }
 }

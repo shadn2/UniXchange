@@ -10,7 +10,7 @@ interface MessageState {
   // Actions
   fetchConversations: () => Promise<void>;
   createChat: (listingId: string) => Promise<Chat>;
-  fetchChatById: (chatId: string) => Promise<void>;
+  fetchChatById: (chatId: string, silent?: boolean) => Promise<void>;
   sendMessage: (chatId: string, content: string) => Promise<void>;
   markAsRead: (chatId: string) => Promise<void>;
   deleteChat: (chatId: string) => Promise<void>;

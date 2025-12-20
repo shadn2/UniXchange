@@ -110,10 +110,16 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
               {item.sender.fullName}
             </Text>
           )}
-          <Text variant="bodyMedium" style={styles.messageText}>
+          <Text 
+            variant="bodyMedium" 
+            style={[styles.messageText, isMyMessage && styles.myMessageText]}
+          >
             {item.content}
           </Text>
-          <Text variant="bodySmall" style={styles.messageTime}>
+          <Text 
+            variant="bodySmall" 
+            style={[styles.messageTime, isMyMessage && styles.myMessageTime]}
+          >
             {new Date(item.createdAt).toLocaleTimeString([], {
               hour: '2-digit',
               minute: '2-digit',
@@ -210,12 +216,16 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#f5f5f5',
   },
   loadingText: {
     marginTop: 10,
+    fontSize: 16,
   },
   listingCard: {
     margin: 8,
+    elevation: 3,
+    borderRadius: 12,
   },
   listingContent: {
     flexDirection: 'row',
@@ -228,18 +238,21 @@ const styles = StyleSheet.create({
   listingLabel: {
     opacity: 0.6,
     textTransform: 'uppercase',
+    fontSize: 11,
   },
   listingPrice: {
     fontWeight: '600',
     color: '#6200ee',
     marginTop: 2,
+    fontSize: 16,
   },
   messagesList: {
     padding: 12,
+    backgroundColor: '#f5f5f5',
   },
   messageContainer: {
     flexDirection: 'row',
-    marginVertical: 4,
+    marginVertical: 6,
     maxWidth: '80%',
   },
   myMessageContainer: {
@@ -252,9 +265,14 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   messageBubble: {
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 12,
     maxWidth: '100%',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
   },
   myMessageBubble: {
     backgroundColor: '#6200ee',
@@ -262,20 +280,30 @@ const styles = StyleSheet.create({
   theirMessageBubble: {
     backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: '#e8e8e8',
   },
   senderName: {
     fontWeight: '600',
     marginBottom: 4,
     opacity: 0.7,
+    fontSize: 13,
   },
   messageText: {
     color: '#000',
+    fontSize: 15,
+    lineHeight: 20,
+  },
+  myMessageText: {
+    color: '#fff',
   },
   messageTime: {
     marginTop: 4,
     opacity: 0.6,
     fontSize: 11,
+  },
+  myMessageTime: {
+    color: '#fff',
+    opacity: 0.8,
   },
   inputContainer: {
     flexDirection: 'row',
@@ -284,12 +312,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderTopWidth: 1,
     borderTopColor: '#e0e0e0',
+    elevation: 8,
   },
   input: {
     flex: 1,
     maxHeight: 100,
+    backgroundColor: '#fff',
   },
   sendButton: {
     marginLeft: 4,
+    elevation: 0,
   },
 });

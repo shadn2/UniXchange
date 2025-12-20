@@ -142,29 +142,37 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
+    backgroundColor: '#f5f5f5',
   },
   loadingText: {
     marginTop: 10,
+    fontSize: 16,
   },
   emptyText: {
     marginBottom: 8,
     textAlign: 'center',
+    fontWeight: '600',
+    fontSize: 18,
   },
   emptySubtext: {
     opacity: 0.6,
     textAlign: 'center',
     marginBottom: 24,
+    fontSize: 15,
   },
   listContent: {
     padding: 8,
   },
   conversationCard: {
-    marginVertical: 4,
+    marginVertical: 6,
     marginHorizontal: 8,
+    elevation: 3,
+    borderRadius: 12,
   },
   conversationContent: {
     flexDirection: 'row',
     alignItems: 'center',
+    paddingVertical: 4,
   },
   conversationInfo: {
     flex: 1,
@@ -178,14 +186,17 @@ const styles = StyleSheet.create({
   },
   conversationTitle: {
     fontWeight: '600',
+    fontSize: 16,
   },
   badge: {
     backgroundColor: '#6200ee',
+    fontSize: 12,
   },
   listingTitle: {
     opacity: 0.7,
     marginBottom: 4,
     fontStyle: 'italic',
+    fontSize: 13,
   },
   lastMessageRow: {
     flexDirection: 'row',
@@ -195,14 +206,17 @@ const styles = StyleSheet.create({
   lastMessage: {
     flex: 1,
     opacity: 0.6,
+    fontSize: 14,
   },
   unreadMessage: {
     fontWeight: '600',
     opacity: 1,
+    color: '#000',
   },
   timestamp: {
     opacity: 0.5,
     marginLeft: 8,
+    fontSize: 12,
   },
   fab: {
     marginTop: 16,

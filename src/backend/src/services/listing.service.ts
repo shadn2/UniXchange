@@ -229,6 +229,93 @@ export class ListingService {
 
     return listings;
   }
+
+  /**
+   * Add images to a listing
+   */
+  async addImagesToListing(listingId: string, userId: string, imageUrls: string[]) {
+    // Check if listing exists and user is the seller
+    const listing = await prisma.listing.findUnique({
+      where: { id: listingId },
+    });
+
+    if (!listing) {
+      throw new Error('Listing not found');
+    }
+
+    if (listing.sellerId !== userId) {
+      throw new Error('Unauthorized to modify this listing');
+    }
+
+    // Append new images to existing images
+    const updatedListing = await prisma.listing.update({
+      where: { id: listingId },
+      data: {
+        images: {
+          push: imageUrls,
+        },
+      },
+      include: {
+        seller: {
+          select: {
+            id: true,
+            fullName: true,
+            profileImageUrl: true,
+            reputationScore: true,
+          },
+        },
+        category: true,
+      },
+    });
+
+    return updatedListing;
+  }
+
+  /**
+   * Remove an image from a listing
+   */
+  async removeImageFromListing(listingId: string, userId: string, imageUrl: string) {
+    // Check if listing exists and user is the seller
+    const listing = await prisma.listing.findUnique({
+      where: { id: listingId },
+    });
+
+    if (!listing) {
+      throw new Error('Listing not found');
+    }
+
+    if (listing.sellerId !== userId) {
+      throw new Error('Unauthorized to modify this listing');
+    }
+
+    // Check if image exists in listing
+    if (!listing.images.includes(imageUrl)) {
+      throw new Error('Image not found in listing');
+    }
+
+    // Remove image from array
+    const updatedImages = listing.images.filter(img => img !== imageUrl);
+
+    const updatedListing = await prisma.listing.update({
+      where: { id: listingId },
+      data: {
+        images: updatedImages,
+      },
+      include: {
+        seller: {
+          select: {
+            id: true,
+            fullName: true,
+            profileImageUrl: true,
+            reputationScore: true,
+          },
+        },
+        category: true,
+      },
+    });
+
+    return updatedListing;
+  }
 }
 
 export const listingService = new ListingService();

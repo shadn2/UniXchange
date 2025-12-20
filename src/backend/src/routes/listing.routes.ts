@@ -31,5 +31,11 @@ router.put('/:id', authenticate, listingController.updateListing);
 // Delete a listing
 router.delete('/:id', authenticate, listingController.deleteListing);
 
+// Upload images to a listing (accepts JSON with base64 images)
+router.post('/:id/images', authenticate, listingController.uploadListingImages);
+
+// Delete an image from a listing
+router.delete('/:id/images', authenticate, listingController.deleteListingImage);
+
 export default router;
 

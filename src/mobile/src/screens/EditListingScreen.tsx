@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, ScrollView, Alert } from 'react-native';
+import { View, StyleSheet, ScrollView, Alert, Image, TouchableOpacity, Platform } from 'react-native';
 import {
   Text,
   TextInput,
@@ -9,12 +9,16 @@ import {
   ActivityIndicator,
   HelperText,
   Menu,
+  IconButton,
 } from 'react-native-paper';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
 import { MainStackParamList } from '../navigation/types';
 import { useListingStore } from '../store';
 import categoryAPI, { Category } from '../api/category';
+import * as ImagePicker from 'expo-image-picker';
+import { uploadListingImages } from '../api/images';
+import apiClient from '../api/client';
 
 type EditListingScreenProps = {
   navigation: NativeStackNavigationProp<MainStackParamList, 'EditListing'>;
@@ -31,12 +35,15 @@ export default function EditListingScreen({ navigation, route }: EditListingScre
   const [condition, setCondition] = useState<'NEW' | 'LIKE_NEW' | 'USED' | 'WORN'>('USED');
   const [status, setStatus] = useState<'ACTIVE' | 'RESERVED' | 'SOLD' | 'CLOSED'>('ACTIVE');
   const [campusLocation, setCampusLocation] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
+  const [existingImages, setExistingImages] = useState<string[]>([]);
+  const [newImages, setNewImages] = useState<string[]>([]);
+  const [imagesToDelete, setImagesToDelete] = useState<string[]>([]);
   const [categoryId, setCategoryId] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [categoryMenuVisible, setCategoryMenuVisible] = useState(false);
   const [loadingListing, setLoadingListing] = useState(true);
+  const [uploading, setUploading] = useState(false);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -55,7 +62,7 @@ export default function EditListingScreen({ navigation, route }: EditListingScre
         setCondition(currentListing.condition);
         setStatus(currentListing.status);
         setCampusLocation(currentListing.campusLocation || '');
-        setImageUrl(currentListing.images[0] || '');
+        setExistingImages(currentListing.images || []);
         setCategoryId(currentListing.category.id);
       }
       setLoadingListing(false);
@@ -79,6 +86,45 @@ export default function EditListingScreen({ navigation, route }: EditListingScre
 
   const selectedCategory = categories.find((c) => c.id === categoryId);
 
+  const totalImages = existingImages.length + newImages.length;
+  const maxImages = 5;
+
+  const pickImages = async () => {
+    if (totalImages >= maxImages) {
+      Alert.alert('Limit Reached', `You can only have ${maxImages} images per listing.`);
+      return;
+    }
+
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    
+    if (status !== 'granted') {
+      Alert.alert('Permission Required', 'Please grant permission to access your photos.');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsMultipleSelection: true,
+      quality: 0.8,
+      selectionLimit: maxImages - totalImages,
+    });
+
+    if (!result.canceled && result.assets) {
+      const newImageUris = result.assets.map(asset => asset.uri);
+      setNewImages(prev => [...prev, ...newImageUris].slice(0, maxImages - existingImages.length));
+      setErrors(prev => ({ ...prev, images: '' }));
+    }
+  };
+
+  const removeExistingImage = (imageUrl: string) => {
+    setExistingImages(prev => prev.filter(img => img !== imageUrl));
+    setImagesToDelete(prev => [...prev, imageUrl]);
+  };
+
+  const removeNewImage = (index: number) => {
+    setNewImages(prev => prev.filter((_, i) => i !== index));
+  };
+
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
 
@@ -91,8 +137,8 @@ export default function EditListingScreen({ navigation, route }: EditListingScre
     if (!price || isNaN(Number(price)) || Number(price) < 0) {
       newErrors.price = 'Please enter a valid price';
     }
-    if (!imageUrl) {
-      newErrors.imageUrl = 'Image URL is required';
+    if (existingImages.length + newImages.length === 0) {
+      newErrors.images = 'Please add at least one image';
     }
     if (!categoryId) {
       newErrors.categoryId = 'Please select a category';
@@ -108,6 +154,20 @@ export default function EditListingScreen({ navigation, route }: EditListingScre
     }
 
     try {
+      setUploading(true);
+
+      // Delete images that were removed
+      for (const imageUrl of imagesToDelete) {
+        try {
+          await apiClient.delete(`/listings/${listingId}/images`, {
+            data: { imageUrl },
+          });
+        } catch (err) {
+          console.error('Failed to delete image:', err);
+        }
+      }
+
+      // Update listing with existing images (minus deleted ones)
       await updateListing(listingId, {
         title,
         description,
@@ -115,23 +175,33 @@ export default function EditListingScreen({ navigation, route }: EditListingScre
         condition,
         status,
         categoryId,
-        images: [imageUrl],
+        images: existingImages, // Only keep existing images not marked for deletion
         campusLocation: campusLocation || undefined,
       });
 
-      Alert.alert(
-        'Success',
-        'Your listing has been updated!',
-        [
-          {
-            text: 'OK',
-            onPress: () => {
-              navigation.navigate('ListingDetails', { listingId });
-            },
-          },
-        ]
-      );
+      // Upload new images
+      if (newImages.length > 0) {
+        try {
+          const imageFiles = newImages.map((uri, index) => ({
+            uri,
+            name: `listing_${Date.now()}_${index}.jpg`,
+            type: 'image/jpeg',
+          }));
+
+          await uploadListingImages(listingId, imageFiles);
+        } catch (uploadErr: any) {
+          console.error('Image upload error:', uploadErr);
+          Alert.alert('Warning', 'Listing updated but new images failed to upload.');
+        }
+      }
+
+      setUploading(false);
+      navigation.navigate('ListingDetails', { listingId });
+      setTimeout(() => {
+        Alert.alert('Success', 'Your listing has been updated!');
+      }, 300);
     } catch (err: any) {
+      setUploading(false);
       Alert.alert('Error', err.message || 'Failed to update listing');
     }
   };
@@ -225,17 +295,63 @@ export default function EditListingScreen({ navigation, route }: EditListingScre
             style={styles.segmented}
           />
 
-          <TextInput
-            label="Image URL *"
-            value={imageUrl}
-            onChangeText={setImageUrl}
+          <Text variant="labelLarge" style={styles.label}>
+            Images * ({existingImages.length + newImages.length}/{maxImages})
+          </Text>
+          
+          {/* Existing Images */}
+          {existingImages.length > 0 && (
+            <View style={styles.imageSection}>
+              <Text variant="labelSmall" style={styles.imageSectionLabel}>Current Images</Text>
+              <View style={styles.imageGrid}>
+                {existingImages.map((uri, index) => (
+                  <View key={`existing-${index}`} style={styles.imageContainer}>
+                    <Image source={{ uri }} style={styles.imagePreview} />
+                    <IconButton
+                      icon="close-circle"
+                      size={20}
+                      iconColor="#fff"
+                      style={styles.removeImageButton}
+                      onPress={() => removeExistingImage(uri)}
+                    />
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {/* New Images */}
+          {newImages.length > 0 && (
+            <View style={styles.imageSection}>
+              <Text variant="labelSmall" style={styles.imageSectionLabel}>New Images</Text>
+              <View style={styles.imageGrid}>
+                {newImages.map((uri, index) => (
+                  <View key={`new-${index}`} style={styles.imageContainer}>
+                    <Image source={{ uri }} style={styles.imagePreview} />
+                    <IconButton
+                      icon="close-circle"
+                      size={20}
+                      iconColor="#fff"
+                      style={styles.removeImageButton}
+                      onPress={() => removeNewImage(index)}
+                    />
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          <Button
             mode="outlined"
-            style={styles.input}
-            error={!!errors.imageUrl}
-            placeholder="https://example.com/image.jpg"
-          />
-          <HelperText type="error" visible={!!errors.imageUrl}>
-            {errors.imageUrl}
+            onPress={pickImages}
+            icon="image-plus"
+            style={styles.addImageButton}
+            disabled={totalImages >= maxImages}
+          >
+            {totalImages === 0 ? 'Add Images' : 'Add More Images'}
+          </Button>
+          <HelperText type="error" visible={!!errors.images}>
+            {errors.images}
           </HelperText>
 
           <Text variant="labelLarge" style={styles.label}>
@@ -287,11 +403,11 @@ export default function EditListingScreen({ navigation, route }: EditListingScre
           <Button
             mode="contained"
             onPress={handleSubmit}
-            loading={isLoading}
-            disabled={isLoading}
+            loading={isLoading || uploading}
+            disabled={isLoading || uploading}
             style={styles.submitButton}
           >
-            Update Listing
+            {uploading ? 'Uploading Images...' : 'Update Listing'}
           </Button>
 
           <Button
@@ -317,26 +433,68 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#f5f5f5',
   },
   loadingText: {
     marginTop: 10,
+    fontSize: 16,
   },
   card: {
     margin: 16,
+    elevation: 4,
+    borderRadius: 12,
   },
   heading: {
     marginBottom: 20,
     textAlign: 'center',
+    fontWeight: 'bold',
   },
   input: {
     marginBottom: 4,
+    backgroundColor: '#fff',
   },
   label: {
     marginTop: 12,
     marginBottom: 8,
+    fontWeight: '600',
   },
   segmented: {
     marginBottom: 12,
+  },
+  imageSection: {
+    marginBottom: 12,
+  },
+  imageSectionLabel: {
+    color: '#666',
+    marginBottom: 8,
+  },
+  imageGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  imageContainer: {
+    position: 'relative',
+    width: 80,
+    height: 80,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
+  imagePreview: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 8,
+  },
+  removeImageButton: {
+    position: 'absolute',
+    top: -8,
+    right: -8,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    margin: 0,
+  },
+  addImageButton: {
+    marginTop: 8,
+    marginBottom: 4,
   },
   categoryButton: {
     marginBottom: 4,
@@ -348,8 +506,11 @@ const styles = StyleSheet.create({
   submitButton: {
     marginTop: 24,
     marginBottom: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
   },
   cancelButton: {
     marginBottom: 8,
+    borderRadius: 8,
   },
 });

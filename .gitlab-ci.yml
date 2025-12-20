@@ -48,12 +48,11 @@ backend:test:
     - npx prisma generate
   script:
     - npx prisma migrate deploy
-    - npm test
+    - npm run test:coverage
   coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
   artifacts:
     when: always
     reports:
-      junit: src/backend/junit.xml
       coverage_report:
         coverage_format: cobertura
         path: src/backend/coverage/cobertura-coverage.xml

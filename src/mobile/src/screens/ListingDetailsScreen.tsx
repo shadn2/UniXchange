@@ -44,26 +44,24 @@ export default function ListingDetailsScreen({
   };
 
   const handleDelete = () => {
-    Alert.alert(
-      'Delete Listing',
-      'Are you sure you want to delete this listing? This action cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await deleteListing(listingId);
-              Alert.alert('Success', 'Listing deleted successfully');
-              navigation.navigate('Listings');
-            } catch (err: any) {
-              Alert.alert('Error', err.message || 'Failed to delete listing');
-            }
-          },
-        },
-      ]
-    );
+    console.log('Delete button pressed for listing:', listingId);
+    
+    // Use window.confirm for web compatibility
+    const confirmDelete = window.confirm('Are you sure you want to delete this listing? This action cannot be undone.');
+    
+    if (confirmDelete) {
+      console.log('Confirmed delete for listing:', listingId);
+      deleteListing(listingId)
+        .then(() => {
+          console.log('Delete successful');
+          alert('Listing deleted successfully');
+          navigation.navigate('Listings');
+        })
+        .catch((err: any) => {
+          console.error('Delete error:', err);
+          alert(err.message || 'Failed to delete listing');
+        });
+    }
   };
 
   const handleContactSeller = async () => {

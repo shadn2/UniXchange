@@ -19,8 +19,9 @@ export const createListingSchema = z.object({
     .uuid('Invalid category ID'),
   
   images: z.array(z.string().url('Invalid image URL'))
-    .min(1, 'At least one image is required')
-    .max(10, 'Maximum 10 images allowed'),
+    .max(10, 'Maximum 10 images allowed')
+    .optional()
+    .default([]),
   
   campusLocation: z.string()
     .min(2, 'Campus location must be at least 2 characters')
