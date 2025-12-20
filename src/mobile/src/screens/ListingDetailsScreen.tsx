@@ -92,7 +92,7 @@ export default function ListingDetailsScreen({
           <Image
             source={{ uri: currentListing.images[currentImageIndex] }}
             style={styles.image}
-            resizeMode="cover"
+            resizeMode="contain"
           />
           {currentListing.images.length > 1 && (
             <View style={styles.imageIndicators}>
@@ -292,7 +292,8 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     width: '100%',
-    height: 300,
+    aspectRatio: 1,
+    maxHeight: 400,
     backgroundColor: '#000',
     position: 'relative',
   },
