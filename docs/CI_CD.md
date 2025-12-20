@@ -27,12 +27,21 @@ Automated testing and building pipeline using GitLab CI/CD.
 
 ## Test Results
 
-Current status: **19/19 tests passing** 
+Current status: **80/80 tests passing** 
 
 - Health checks: 1 test
-- API routes: 2 tests
-- Auth API: 8 tests
+- Auth API: 26 tests
 - User Profile API: 8 tests
+- Listing API: 21 tests (including image upload tests)
+- Message API: 18 tests
+- Integration tests: 6 tests
+
+### Code Coverage
+- Overall: 44.89% statement coverage
+- Controllers: 31.48%
+- Services: 35.36%
+- Validators: 90.32%
+- Routes: 96.05%
 
 ## Running Locally
 
@@ -53,6 +62,23 @@ npx tsc --noEmit
 cd src/mobile
 npx tsc --noEmit
 ```
+
+### Test Coverage
+```powershell
+cd src/backend
+npm run test:coverage
+```
+
+## Required Environment Variables
+
+### GitLab CI/CD Settings
+The following environment variables must be configured in GitLab under **Settings > CI/CD > Variables**:
+
+- `CLOUDINARY_CLOUD_NAME` - Your Cloudinary cloud name (Protected, Masked)
+- `CLOUDINARY_API_KEY` - Your Cloudinary API key (Protected, Masked)
+- `CLOUDINARY_API_SECRET` - Your Cloudinary API secret (Protected, Masked)
+
+These variables are required for image upload functionality to work in the CI/CD pipeline.
 
 ## CI/CD Features
 
@@ -81,12 +107,13 @@ Test coverage reports are generated and available in GitLab's coverage tab after
 
 **What Can be Verified:**
 -  Automated testing runs on every commit
--  All tests passing (19/19)
--  Code coverage reporting
+-  All tests passing (80/80)
+-  Code coverage reporting (44.89% overall)
 -  Security vulnerability scanning
 -  TypeScript compilation checks
 -  Multi-stage pipeline (lint → test → build → security)
 -  PostgreSQL integration in CI environment
+-  Image upload functionality tests included
 -  Artifact management (coverage reports, build outputs)
 -  Smart caching for performance
 -  Branch-specific workflows
