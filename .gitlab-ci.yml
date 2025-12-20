@@ -68,25 +68,9 @@ backend:test:
     - cd src/backend
     - npm ci
     - npx prisma generate
-    # Create .env file from CI variables
-    - echo "DATABASE_URL=${DATABASE_URL}" > .env
-    - echo "JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET}" >> .env
-    - echo "JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}" >> .env
-    - echo "ACCESS_TOKEN_EXPIRY=${ACCESS_TOKEN_EXPIRY}" >> .env
-    - echo "REFRESH_TOKEN_EXPIRY=${REFRESH_TOKEN_EXPIRY}" >> .env
-    - echo "OTP_EXPIRY_MINUTES=${OTP_EXPIRY_MINUTES}" >> .env
-    - echo "ALLOWED_EMAIL_DOMAINS=${ALLOWED_EMAIL_DOMAINS}" >> .env
-    - echo "EMAIL_SERVICE=${EMAIL_SERVICE}" >> .env
-    - echo "EMAIL_USER=${EMAIL_USER}" >> .env
-    - echo "EMAIL_PASS=${EMAIL_PASS}" >> .env
-    - echo "SMTP_HOST=${SMTP_HOST}" >> .env
-    - echo "SMTP_PORT=${SMTP_PORT}" >> .env
-    - echo "SMTP_FROM=${SMTP_FROM}" >> .env
-    - echo "PORT=${PORT}" >> .env
-    - echo "NODE_ENV=${NODE_ENV}" >> .env
-    - cat .env
   script:
     - npx prisma migrate deploy
+    - npm run db:seed
     - npm run test:coverage
   coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
   artifacts:
@@ -154,28 +138,9 @@ all:tests:
     - cd src/backend
     - npm ci
     - npx prisma generate
-    # Create .env file from CI variables
-    - echo "DATABASE_URL=${DATABASE_URL}" > .env
-    - echo "JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET}" >> .env
-    - echo "JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}" >> .env
-    - echo "ACCESS_TOKEN_EXPIRY=${ACCESS_TOKEN_EXPIRY}" >> .env
-    - echo "REFRESH_TOKEN_EXPIRY=${REFRESH_TOKEN_EXPIRY}" >> .env
-    - echo "OTP_EXPIRY_MINUTES=${OTP_EXPIRY_MINUTES}" >> .env
-    - echo "ALLOWED_EMAIL_DOMAINS=${ALLOWED_EMAIL_DOMAINS}" >> .env
-    - echo "EMAIL_SERVICE=${EMAIL_SERVICE}" >> .env
-    - echo "EMAIL_USER=${EMAIL_USER}" >> .env
-    - echo "EMAIL_PASS=${EMAIL_PASS}" >> .env
-    - echo "SMTP_HOST=${SMTP_HOST}" >> .env
-    - echo "SMTP_PORT=${SMTP_PORT}" >> .env
-    - echo "SMTP_FROM=${SMTP_FROM}" >> .env
-    - echo "PORT=${PORT}" >> .env
-    - echo "NODE_ENV=${NODE_ENV}" >> .env
-    - echo "CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}" >> .env
-    - echo "CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY}" >> .env
-    - echo "CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET}" >> .env
-    - cat .env
   script:
     - npx prisma migrate deploy
+    - npm run db:seed
     - npm test
   only:
     - main
