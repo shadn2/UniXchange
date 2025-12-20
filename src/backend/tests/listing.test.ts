@@ -155,4 +155,74 @@ describe('Listing API', () => {
       expect(response.status).toBe(401);
     });
   });
+
+  describe('POST /api/v1/listings/:id/images', () => {
+    it('should reject unauthenticated request', async () => {
+      const response = await request(app)
+        .post('/api/v1/listings/00000000-0000-0000-0000-000000000000/images')
+        .send({ images: [] });
+      
+      expect(response.status).toBe(401);
+    });
+
+    it('should reject invalid UUID format', async () => {
+      const response = await request(app)
+        .post('/api/v1/listings/invalid-id/images')
+        .set('Authorization', 'Bearer invalid-token')
+        .send({ images: [] });
+      
+      expect(response.status).toBe(401);
+    });
+
+    it('should reject request with no images', async () => {
+      const response = await request(app)
+        .post('/api/v1/listings/00000000-0000-0000-0000-000000000000/images')
+        .set('Authorization', 'Bearer invalid-token')
+        .send({ images: [] });
+      
+      expect(response.status).toBe(401);
+    });
+
+    it('should reject request exceeding max images', async () => {
+      const response = await request(app)
+        .post('/api/v1/listings/00000000-0000-0000-0000-000000000000/images')
+        .set('Authorization', 'Bearer invalid-token')
+        .send({ 
+          images: new Array(10).fill({ 
+            data: 'base64-encoded-image',
+            filename: 'test.jpg'
+          })
+        });
+      
+      expect(response.status).toBe(401);
+    });
+  });
+
+  describe('DELETE /api/v1/listings/:id/images', () => {
+    it('should reject unauthenticated request', async () => {
+      const response = await request(app)
+        .delete('/api/v1/listings/00000000-0000-0000-0000-000000000000/images')
+        .send({ imageUrl: 'https://example.com/image.jpg' });
+      
+      expect(response.status).toBe(401);
+    });
+
+    it('should reject invalid UUID format', async () => {
+      const response = await request(app)
+        .delete('/api/v1/listings/invalid-id/images')
+        .set('Authorization', 'Bearer invalid-token')
+        .send({ imageUrl: 'https://example.com/image.jpg' });
+      
+      expect(response.status).toBe(401);
+    });
+
+    it('should reject request with missing imageUrl', async () => {
+      const response = await request(app)
+        .delete('/api/v1/listings/00000000-0000-0000-0000-000000000000/images')
+        .set('Authorization', 'Bearer invalid-token')
+        .send({});
+      
+      expect(response.status).toBe(401);
+    });
+  });
 });

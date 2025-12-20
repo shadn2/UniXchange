@@ -227,8 +227,12 @@ export default function EditListingScreen({ navigation, route }: EditListingScre
             label="Title *"
             value={title}
             onChangeText={setTitle}
-            mode="outlined"
+            mode="flat"
             style={styles.input}
+            textColor="#000"
+            underlineColor="#ccc"
+            activeUnderlineColor="#6200ee"
+            theme={{ colors: { onSurfaceVariant: '#6200ee' } }}
             error={!!errors.title}
             placeholder="e.g., iPhone 13 Pro Max"
           />
@@ -240,10 +244,14 @@ export default function EditListingScreen({ navigation, route }: EditListingScre
             label="Description *"
             value={description}
             onChangeText={setDescription}
-            mode="outlined"
+            mode="flat"
             multiline
             numberOfLines={4}
             style={styles.input}
+            textColor="#000"
+            underlineColor="#ccc"
+            activeUnderlineColor="#6200ee"
+            theme={{ colors: { onSurfaceVariant: '#6200ee' } }}
             error={!!errors.description}
             placeholder="Describe your item in detail..."
           />
@@ -255,9 +263,13 @@ export default function EditListingScreen({ navigation, route }: EditListingScre
             label="Price (€) *"
             value={price}
             onChangeText={setPrice}
-            mode="outlined"
+            mode="flat"
             keyboardType="decimal-pad"
             style={styles.input}
+            textColor="#000"
+            underlineColor="#ccc"
+            activeUnderlineColor="#6200ee"
+            theme={{ colors: { onSurfaceVariant: '#6200ee' } }}
             error={!!errors.price}
             placeholder="0.00"
           />
@@ -310,7 +322,7 @@ export default function EditListingScreen({ navigation, route }: EditListingScre
                     <IconButton
                       icon="close-circle"
                       size={20}
-                      iconColor="#fff"
+                      iconColor="#ffffffff"
                       style={styles.removeImageButton}
                       onPress={() => removeExistingImage(uri)}
                     />
@@ -331,7 +343,7 @@ export default function EditListingScreen({ navigation, route }: EditListingScre
                     <IconButton
                       icon="close-circle"
                       size={20}
-                      iconColor="#fff"
+                      iconColor="#ffffffff"
                       style={styles.removeImageButton}
                       onPress={() => removeNewImage(index)}
                     />
@@ -395,8 +407,12 @@ export default function EditListingScreen({ navigation, route }: EditListingScre
             label="Campus Location (Optional)"
             value={campusLocation}
             onChangeText={setCampusLocation}
-            mode="outlined"
+            mode="flat"
             style={styles.input}
+            textColor="#000"
+            underlineColor="#ccc"
+            activeUnderlineColor="#6200ee"
+            theme={{ colors: { onSurfaceVariant: '#6200ee' } }}
             placeholder="e.g., Library Building"
           />
 
@@ -450,13 +466,15 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   input: {
-    marginBottom: 4,
+    marginTop: 8,
+    marginBottom: 8,
     backgroundColor: '#fff',
   },
   label: {
     marginTop: 12,
     marginBottom: 8,
     fontWeight: '600',
+    color: '#000',
   },
   segmented: {
     marginBottom: 12,
@@ -465,8 +483,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   imageSectionLabel: {
-    color: '#666',
+    color: '#6200ee',
     marginBottom: 8,
+    fontWeight: '500',
   },
   imageGrid: {
     flexDirection: 'row',

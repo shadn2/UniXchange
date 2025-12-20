@@ -54,7 +54,7 @@ export const uploadListingImages = async (listingId: string, images: { uri: stri
  * Delete an image from a listing
  */
 export const deleteListingImage = async (listingId: string, imageUrl: string) => {
-  const response = await api.delete(`/listings/${listingId}/images`, {
+  const response = await apiClient.delete(`/listings/${listingId}/images`, {
     data: { imageUrl },
   });
 
