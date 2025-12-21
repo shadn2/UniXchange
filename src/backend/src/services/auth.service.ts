@@ -476,6 +476,7 @@ export const getUserByIdForAuth = async (userId: string) => {
       reputationScore: true,
       verified: true,
       createdAt: true,
+      role: true,
     },
   });
 };

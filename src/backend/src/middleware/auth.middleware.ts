@@ -11,6 +11,7 @@ declare global {
         email: string;
         fullName: string;
         verified: boolean;
+        role: 'STUDENT' | 'ADMIN' | 'MODERATOR';
       };
     }
   }
@@ -67,6 +68,7 @@ export const authenticate = async (
       email: user.email,
       fullName: user.fullName,
       verified: user.verified,
+      role: user.role || 'STUDENT', // Default to STUDENT if role not set
     };
 
     next();
@@ -109,6 +111,7 @@ export const optionalAuthenticate = async (
           email: user.email,
           fullName: user.fullName,
           verified: user.verified,
+          role: user.role || 'STUDENT',
         };
       }
     }

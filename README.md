@@ -7,22 +7,26 @@
 
 ##  Features
 
-### Implemented 
-- **User Authentication** - Register, login, OTP verification, refresh tokens
-- **User Profiles** - View and update profiles with bio and personality traits
-- **Mobile App** - React Native + Expo with full authentication flow
-- **Automated Testing** - 19 comprehensive tests covering all endpoints
-- **CI/CD Pipeline** - Automated linting, testing, building, and security scans
+### Implemented ✅
+- **User Authentication** - Register, login, OTP verification via email, JWT access & refresh tokens
+- **User Profiles** - View and update profiles with avatar, bio, and personality traits
+- **Listings** - Full CRUD for marketplace items with categories and conditions
+- **Image Uploads** - Profile pictures and listing images (up to 5 per listing)
+- **Search & Filters** - Full-text search by keywords, category, price range, condition, and campus location
+- **Real-time Messaging** - WebSocket-based chat between buyers and sellers with delivery status
+- **Reservations** - Buyers can make offers, sellers can accept/decline, mark as complete workflow
+- **Ratings & Reviews** - 5-star rating system with comments after completed transactions
+- **Push Notifications** - Firebase Cloud Messaging for new messages, reservations, and ratings
+- **Mobile App** - React Native + Expo with complete UI for all features
+- **Automated Testing** - Comprehensive test coverage for all backend endpoints
+- **CI/CD Pipeline** - Automated linting, testing, and security scans
 
-### In Progress 
-- **Listings** - Create, browse, and manage marketplace items
-- **Image Uploads** - Profile pictures and listing images with MinIO
-- **Search & Filters** - Find items by category, price, and location
-
-### Planned 
-- **Messaging** - Real-time chat between buyers and sellers
-- **Ratings & Reviews** - Trust system for users
-- **Push Notifications** - Alerts for messages and listing updates
+### Planned 🚧
+- **Reports & Moderation** - User reporting system and admin review dashboard
+- **Safety Features** - Risk scoring and automated content moderation
+- **Image Processing** - Automatic resize, thumbnails, and EXIF stripping
+- **Calendar Integration** - Add reservations to device calendar
+- **Enhanced Analytics** - User activity tracking and moderation metrics
 
 ##  Project Structure
 
@@ -38,15 +42,24 @@ src/
 
 ##  Testing & Quality
 
-**Test Coverage:** 19/19 passing 
-- Health checks
-- Authentication API (register, login, OTP, tokens)
-- User profile API (get, update, validation)
+**Backend Test Coverage:**
+- ✅ Health checks
+- ✅ Authentication API (register, login, OTP, tokens)
+- ✅ User profile API (get, update, validation)
+- ✅ Listing API (CRUD, search, filters)
+- ✅ Message API (create, get, WebSocket)
+- ✅ Reservation API (create, accept, decline, complete, cancel)
+- ✅ Rating API (create, get stats, validation)
+
+**Mobile Test Coverage:**
+- ✅ Auth store (login, register, OTP)
+- ✅ Listing store (CRUD, filters)
+- ✅ Component rendering tests
 
 **CI/CD Pipeline:**
--  Automated linting (TypeScript compilation)
+-  Automated TypeScript linting
 -  Automated testing with PostgreSQL
--  Build verification
+-  Build verification for both backend and mobile
 -  Security audits (npm audit)
 -  Coverage reporting
 
@@ -68,11 +81,14 @@ See [Testing Guide](./TESTING_GUIDE.md) and [CI/CD Documentation](./docs/CI_CD.m
 - Jest + Supertest for automated testing
 
 **Mobile:**
-- React Native + Expo
+- React Native + Expo SDK 54
+- React Navigation 7 for routing
 - Zustand for state management
-- React Navigation for routing
 - Axios for API communication
+- Socket.IO client for real-time messaging
 - React Native Paper for UI components
+- Expo Notifications for push notifications
+- Firebase Cloud Messaging integration
 
 **DevOps:**
 - Docker + Docker Compose
@@ -82,9 +98,19 @@ See [Testing Guide](./TESTING_GUIDE.md) and [CI/CD Documentation](./docs/CI_CD.m
 
 ##  Project Status
 
-**Current Sprint:** Testing & CI/CD   
-**Next Sprint:** Listings Feature   
-**Last Updated:** December 17, 2025
+**Current Sprint:** Core Features Complete ✅  
+**Next Sprint:** Reporting & Moderation System  
+**Last Updated:** December 21, 2025
+
+**Completed Features:**
+- Authentication & OTP verification
+- User profiles with reputation scores
+- Listings with search and filters
+- Real-time chat messaging
+- Reservation workflow (offer → accept → complete)
+- Ratings and reviews system
+- Push notifications
+- Modern mobile UI with 2-column grid layouts
 
 ##  Team
 
