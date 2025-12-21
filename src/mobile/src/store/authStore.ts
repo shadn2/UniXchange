@@ -7,6 +7,9 @@ interface User {
   email: string;
   fullName: string;
   verified: boolean;
+  profileImageUrl?: string | null;
+  bio?: string | null;
+  university?: string | null;
 }
 
 interface AuthState {

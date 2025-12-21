@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, FlatList, RefreshControl } from 'react-native';
-import { Text, Card, Avatar, Badge, ActivityIndicator, FAB } from 'react-native-paper';
+import { View, StyleSheet, FlatList, RefreshControl, TouchableOpacity, Image } from 'react-native';
+import { Text, Badge, ActivityIndicator, Surface, IconButton } from 'react-native-paper';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { MainStackParamList } from '../navigation/types';
 import { useMessageStore } from '../store';
@@ -32,68 +32,72 @@ export default function ConversationsScreen({ navigation }: ConversationsScreenP
     setRefreshing(false);
   };
 
+  const formatTime = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const isToday = date.toDateString() === now.toDateString();
+    
+    if (isToday) {
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  };
+
   const renderConversationItem = ({ item }: { item: Conversation }) => {
     const otherUser = item.buyer.id === item.seller.id ? item.seller : item.buyer;
-    const lastMessageTime = item.lastMessage
-      ? new Date(item.lastMessage.createdAt).toLocaleTimeString([], {
-          hour: '2-digit',
-          minute: '2-digit',
-        })
-      : '';
+    const hasUnread = item.unreadCount > 0;
 
     return (
-      <Card
-        style={styles.conversationCard}
+      <TouchableOpacity
+        activeOpacity={0.7}
         onPress={() => navigation.navigate('Chat', { chatId: item.id })}
       >
-        <Card.Content style={styles.conversationContent}>
-          <Avatar.Image
-            size={50}
+        <Surface style={[styles.conversationCard, hasUnread && styles.unreadCard]} elevation={1}>
+          <Image
             source={{ uri: otherUser.profileImageUrl || 'https://via.placeholder.com/50' }}
+            style={styles.avatar}
           />
           
           <View style={styles.conversationInfo}>
-            <View style={styles.conversationHeader}>
-              <Text variant="titleMedium" style={styles.conversationTitle}>
+            <View style={styles.topRow}>
+              <Text style={[styles.userName, hasUnread && styles.unreadText]} numberOfLines={1}>
                 {otherUser.fullName}
               </Text>
-              {item.unreadCount > 0 && (
-                <Badge style={styles.badge}>{item.unreadCount}</Badge>
+              {item.lastMessage && (
+                <Text style={styles.timestamp}>
+                  {formatTime(item.lastMessage.createdAt)}
+                </Text>
               )}
             </View>
             
-            <Text variant="bodySmall" style={styles.listingTitle} numberOfLines={1}>
-              Re: {item.listing.title}
+            <Text style={styles.listingTitle} numberOfLines={1}>
+              {item.listing.title}
             </Text>
             
             {item.lastMessage && (
               <View style={styles.lastMessageRow}>
                 <Text
-                  variant="bodyMedium"
                   numberOfLines={1}
-                  style={[
-                    styles.lastMessage,
-                    item.unreadCount > 0 && styles.unreadMessage,
-                  ]}
+                  style={[styles.lastMessage, hasUnread && styles.unreadText]}
                 >
                   {item.lastMessage.content}
                 </Text>
-                <Text variant="bodySmall" style={styles.timestamp}>
-                  {lastMessageTime}
-                </Text>
+                {hasUnread && (
+                  <Badge style={styles.badge} size={20}>{item.unreadCount}</Badge>
+                )}
               </View>
             )}
           </View>
-        </Card.Content>
-      </Card>
+        </Surface>
+      </TouchableOpacity>
     );
   };
 
   if (isLoading && conversations.length === 0) {
     return (
       <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" />
-        <Text style={styles.loadingText}>Loading conversations...</Text>
+        <ActivityIndicator size="large" color="#6200ee" />
+        <Text style={styles.loadingText}>Loading messages...</Text>
       </View>
     );
   }
@@ -101,18 +105,18 @@ export default function ConversationsScreen({ navigation }: ConversationsScreenP
   if (!isLoading && conversations.length === 0) {
     return (
       <View style={styles.centerContainer}>
-        <Text variant="titleMedium" style={styles.emptyText}>
-          No conversations yet
+        <IconButton icon="message-text-outline" size={64} iconColor="#DDD" />
+        <Text style={styles.emptyText}>No messages yet</Text>
+        <Text style={styles.emptySubtext}>
+          Start a conversation by contacting a seller
         </Text>
-        <Text variant="bodyMedium" style={styles.emptySubtext}>
-          Start a conversation by contacting a seller on a listing
-        </Text>
-        <FAB
-          icon="shopping"
-          label="Browse Listings"
+        <TouchableOpacity
+          style={styles.browseButton}
           onPress={() => navigation.navigate('Listings')}
-          style={styles.fab}
-        />
+          activeOpacity={0.8}
+        >
+          <Text style={styles.browseButtonText}>Browse Listings</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -124,9 +128,14 @@ export default function ConversationsScreen({ navigation }: ConversationsScreenP
         renderItem={renderConversationItem}
         keyExtractor={(item) => item.id}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          <RefreshControl 
+            refreshing={refreshing} 
+            onRefresh={onRefresh}
+            colors={['#6200ee']}
+          />
         }
         contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
       />
     </View>
   );
@@ -135,68 +144,92 @@ export default function ConversationsScreen({ navigation }: ConversationsScreenP
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#F8F9FA',
   },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#F8F9FA',
   },
   loadingText: {
-    marginTop: 10,
-    fontSize: 16,
+    marginTop: 12,
+    fontSize: 15,
+    color: '#888',
   },
   emptyText: {
-    marginBottom: 8,
-    textAlign: 'center',
+    fontSize: 20,
     fontWeight: '600',
-    fontSize: 18,
+    color: '#1A1A1A',
+    marginTop: 8,
   },
   emptySubtext: {
-    opacity: 0.6,
+    fontSize: 14,
+    color: '#888',
     textAlign: 'center',
+    marginTop: 4,
     marginBottom: 24,
-    fontSize: 15,
   },
-  listContent: {
-    padding: 8,
-  },
-  conversationCard: {
-    marginVertical: 6,
-    marginHorizontal: 8,
-    elevation: 3,
+  browseButton: {
+    backgroundColor: '#6200ee',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
     borderRadius: 12,
   },
-  conversationContent: {
+  browseButtonText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  listContent: {
+    padding: 16,
+  },
+  conversationCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 4,
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 10,
+  },
+  unreadCard: {
+    backgroundColor: '#F3E5F5',
+  },
+  avatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: '#f0f0f0',
   },
   conversationInfo: {
     flex: 1,
-    marginLeft: 12,
+    marginLeft: 14,
   },
-  conversationHeader: {
+  topRow: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 4,
+    alignItems: 'center',
+    marginBottom: 2,
   },
-  conversationTitle: {
-    fontWeight: '600',
+  userName: {
     fontSize: 16,
+    fontWeight: '500',
+    color: '#1A1A1A',
+    flex: 1,
+    marginRight: 8,
   },
-  badge: {
-    backgroundColor: '#6200ee',
+  unreadText: {
+    fontWeight: '700',
+  },
+  timestamp: {
     fontSize: 12,
+    color: '#888',
   },
   listingTitle: {
-    opacity: 0.7,
-    marginBottom: 4,
-    fontStyle: 'italic',
     fontSize: 13,
+    color: '#6200ee',
+    marginBottom: 4,
   },
   lastMessageRow: {
     flexDirection: 'row',
@@ -205,20 +238,11 @@ const styles = StyleSheet.create({
   },
   lastMessage: {
     flex: 1,
-    opacity: 0.6,
     fontSize: 14,
+    color: '#666',
+    marginRight: 8,
   },
-  unreadMessage: {
-    fontWeight: '600',
-    opacity: 1,
-    color: '#000',
-  },
-  timestamp: {
-    opacity: 0.5,
-    marginLeft: 8,
-    fontSize: 12,
-  },
-  fab: {
-    marginTop: 16,
+  badge: {
+    backgroundColor: '#6200ee',
   },
 });

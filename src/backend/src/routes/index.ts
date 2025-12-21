@@ -5,6 +5,7 @@ import listingRoutes from './listing.routes';
 import categoryRoutes from './category.routes';
 import messageRoutes from './message.routes';
 import ratingRoutes from './rating.routes';
+import reservationRoutes from './reservation.routes';
 
 const router = Router();
 
@@ -15,5 +16,6 @@ router.use('/listings', listingRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/messages', messageRoutes);
 router.use('/ratings', ratingRoutes);
+router.use('/reservations', reservationRoutes);
 
 export default router;

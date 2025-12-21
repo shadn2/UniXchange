@@ -11,8 +11,8 @@ import client from './src/api/client';
 export default function App() {
   const { checkAuth, user } = useAuthStore();
   const [isReady, setIsReady] = useState(false);
-  const notificationListener = useRef<any>();
-  const responseListener = useRef<any>();
+  const notificationListener = useRef<any>(null);
+  const responseListener = useRef<any>(null);
 
   useEffect(() => {
     initializeApp();

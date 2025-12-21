@@ -127,6 +127,7 @@ model Chat {
   seller      User      @relation("SellerChats", fields: [sellerId], references: [id], onDelete: Cascade)
   
   messages    Message[]
+  reservation Reservation?
 
   @@unique([listingId, buyerId])
   @@index([buyerId])
@@ -153,11 +154,15 @@ model Message {
 
 model Reservation {
   id              String            @id @default(uuid())
-  meetingTime     DateTime
-  meetingLocation String
+  offeredPrice    Decimal           @db.Decimal(10, 2)
+  meetingTime     DateTime?
+  meetingLocation String?
   status          ReservationStatus @default(PENDING)
-  expiresAt       DateTime
   createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  
+  chatId          String            @unique
+  chat            Chat              @relation(fields: [chatId], references: [id], onDelete: Cascade)
   
   listingId       String
   listing         Listing           @relation(fields: [listingId], references: [id], onDelete: Cascade)

@@ -18,7 +18,7 @@ import EditListingScreen from '../screens/EditListingScreen';
 import ListingDetailsScreen from '../screens/ListingDetailsScreen';
 import ConversationsScreen from '../screens/ConversationsScreen';
 import ChatScreen from '../screens/ChatScreen';
-import RateUserScreen from '../screens/RateUserScreen';
+import CreateRatingScreen from '../screens/CreateRatingScreen';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const MainStack = createNativeStackNavigator<MainStackParamList>();
@@ -39,12 +39,31 @@ function AuthNavigator() {
 
 function MainNavigator() {
   return (
-    <MainStack.Navigator>
+    <MainStack.Navigator
+      screenOptions={{
+        headerShadowVisible: false,
+        headerStyle: {
+          backgroundColor: '#fff',
+        },
+        headerTitleStyle: {
+          fontWeight: '600',
+          fontSize: 18,
+        },
+        contentStyle: {
+          backgroundColor: '#F8F9FA',
+        },
+      }}
+    >
       <MainStack.Screen 
         name="Home" 
         component={HomeScreen}
         options={{
           title: 'UniXchange',
+          headerTitleStyle: {
+            fontWeight: '700',
+            fontSize: 22,
+            color: '#6200ee',
+          },
         }}
       />
       <MainStack.Screen 
@@ -72,7 +91,8 @@ function MainNavigator() {
         name="ListingDetails" 
         component={ListingDetailsScreen}
         options={{
-          title: 'Listing Details',
+          title: '',
+          headerTransparent: true,
         }}
       />
       <MainStack.Screen 
@@ -86,7 +106,14 @@ function MainNavigator() {
         name="Chat" 
         component={ChatScreen}
         options={{
-          title: 'Chat',
+          title: 'Conversation',
+          headerTransparent: true,
+          headerTintColor: '#1A1A1A',
+          headerTitleStyle: {
+            fontWeight: '600',
+            fontSize: 18,
+            color: '#1A1A1A',
+          },
         }}
       />
       <MainStack.Screen 
@@ -97,10 +124,10 @@ function MainNavigator() {
         }}
       />
       <MainStack.Screen 
-        name="RateUser" 
-        component={RateUserScreen}
+        name="CreateRating" 
+        component={CreateRatingScreen}
         options={{
-          title: 'Rate User',
+          title: 'Leave Review',
         }}
       />
     </MainStack.Navigator>

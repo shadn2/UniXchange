@@ -85,7 +85,7 @@ export default function ListingDetailsScreen({
   const isOwner = user?.id === currentListing.seller.id;
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
       {/* Image Gallery */}
       {currentListing.images.length > 0 && (
         <View style={styles.imageContainer}>
@@ -279,6 +279,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
+  },
+  contentContainer: {
+    paddingTop: 90,
   },
   loadingContainer: {
     flex: 1,
