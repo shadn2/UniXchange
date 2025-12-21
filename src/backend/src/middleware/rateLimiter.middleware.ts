@@ -21,6 +21,12 @@ export const createRateLimiter = (config: RateLimitConfig) => {
 
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
+      // Skip rate limiting if Redis is not connected (e.g., in tests)
+      if (redis.status !== 'ready') {
+        next();
+        return;
+      }
+
       const key = `ratelimit:${keyGenerator(req)}`;
       const current = await redis.incr(key);
 
