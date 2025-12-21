@@ -53,11 +53,11 @@ export const createRateLimiter = (config: RateLimitConfig) => {
 
 /**
  * Rate limiter for authentication endpoints (login, register)
- * 5 requests per 15 minutes per IP
+ * 20 requests per 15 minutes per IP
  */
 export const authRateLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  maxRequests: 5,
+  maxRequests: 20,
   message: 'Too many authentication attempts. Please try again in 15 minutes.',
 });
 

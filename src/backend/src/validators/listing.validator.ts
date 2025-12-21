@@ -18,7 +18,7 @@ export const createListingSchema = z.object({
   categoryId: z.string()
     .uuid('Invalid category ID'),
   
-  images: z.array(z.string().url('Invalid image URL'))
+  images: z.array(z.string())
     .max(10, 'Maximum 10 images allowed')
     .optional()
     .default([]),
@@ -52,8 +52,7 @@ export const updateListingSchema = z.object({
     .uuid('Invalid category ID')
     .optional(),
   
-  images: z.array(z.string().url('Invalid image URL'))
-    .min(1, 'At least one image is required')
+  images: z.array(z.string())
     .max(10, 'Maximum 10 images allowed')
     .optional(),
   
