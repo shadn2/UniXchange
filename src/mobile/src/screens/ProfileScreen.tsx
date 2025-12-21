@@ -318,14 +318,14 @@ export default function ProfileScreen() {
                             styles.bar,
                             {
                               width: `${
-                                (ratingStats.distribution[star] / ratingStats.totalRatings) * 100
+                                (ratingStats.distribution[star as keyof typeof ratingStats.distribution] / ratingStats.totalRatings) * 100
                               }%`,
                             },
                           ]}
                         />
                       </View>
                       <Text variant="bodySmall" style={styles.starCount}>
-                        {ratingStats.distribution[star]}
+                        {ratingStats.distribution[star as keyof typeof ratingStats.distribution]}
                       </Text>
                     </View>
                   ))}

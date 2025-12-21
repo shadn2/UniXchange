@@ -45,6 +45,11 @@ class RatingService {
       throw new Error('Reservation not found');
     }
 
+    // Check if reservation is completed
+    if (reservation.status !== 'COMPLETED') {
+      throw new Error('You can only rate completed transactions');
+    }
+
     // Check if user is buyer or seller in this reservation
     if (reservation.buyerId !== raterId && reservation.sellerId !== raterId) {
       throw new Error('You are not part of this reservation');

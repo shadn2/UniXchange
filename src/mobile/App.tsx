@@ -18,7 +18,12 @@ export default function App() {
     initializeApp();
 
     return () => {
-      pushNotificationService.removeNotificationListeners();
+      if (notificationListener.current) {
+        notificationListener.current.remove();
+      }
+      if (responseListener.current) {
+        responseListener.current.remove();
+      }
     };
   }, []);
 
@@ -65,10 +70,13 @@ export default function App() {
   };
 
   const setupNotificationListeners = () => {
-    pushNotificationService.setupNotificationListeners(
+    notificationListener.current = Notifications.addNotificationReceivedListener(
       (notification) => {
         console.log('Notification received in foreground:', notification);
-      },
+      }
+    );
+
+    responseListener.current = Notifications.addNotificationResponseReceivedListener(
       (response) => {
         console.log('Notification tapped:', response);
         // Handle navigation based on notification data
