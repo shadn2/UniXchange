@@ -36,6 +36,13 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# generated native folders
+# generated native folders (created by npx expo run:android)
 /ios
 /android
+
+# Firebase credentials (SENSITIVE - never commit!)
+google-services.json
+GoogleService-Info.plist
+
+# EAS Build config (contains project-specific IDs)
+eas.json

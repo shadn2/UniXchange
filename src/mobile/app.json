@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "UniXchange",
-    "slug": "unixchange",
+    "slug": "unixchange-marketplace",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -14,14 +14,15 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.unixchange.app"
+      "bundleIdentifier": "com.unixchange.marketplace"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.unixchange.app",
+      "package": "com.unixchange.marketplace",
+      "googleServicesFile": "./google-services.json",
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
     },
@@ -46,7 +47,7 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "your-project-id-here"
+        "projectId": "a3381c43-801f-4fe4-8e92-d3f4240f74b3"
       }
     }
   }

@@ -30,4 +30,9 @@ coverage/
 # Misc
 *.tsbuildinfo
 
+# Prisma generated files
 /src/generated/prisma
+
+# Firebase credentials (SENSITIVE - never commit!)
+firebase-service-account.json
+*-firebase-adminsdk-*.json

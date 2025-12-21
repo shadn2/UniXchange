@@ -40,6 +40,12 @@ export default function App() {
   };
 
   const registerForPushNotifications = async () => {
+    // Skip if platform doesn't support push notifications
+    if (!pushNotificationService.isPushNotificationSupported()) {
+      console.log('Push notifications not available - app will work without them');
+      return;
+    }
+
     try {
       const tokenData = await pushNotificationService.registerForPushNotifications();
       
@@ -48,10 +54,13 @@ export default function App() {
         await client.post('/users/me/push-token', {
           pushToken: tokenData.token,
         });
-        console.log('Push token registered:', tokenData.token);
+        console.log('✅ Push notifications enabled');
+      } else {
+        console.log('⚠️ Push notifications unavailable - continuing without them');
       }
     } catch (error) {
-      console.error('Failed to register for push notifications:', error);
+      console.log('⚠️ Could not register push notifications:', error);
+      // Continue without push notifications - don't block the app
     }
   };
 

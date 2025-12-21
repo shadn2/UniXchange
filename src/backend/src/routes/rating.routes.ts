@@ -1,11 +1,11 @@
 import { Router } from 'express';
-import { authenticateToken } from '../middleware/auth.middleware';
+import { authenticate } from '../middleware/auth.middleware';
 import * as ratingController from '../controllers/rating.controller';
 
 const router = Router();
 
 // All rating routes require authentication
-router.use(authenticateToken);
+router.use(authenticate);
 
 // Create a rating
 router.post('/', ratingController.createRating);

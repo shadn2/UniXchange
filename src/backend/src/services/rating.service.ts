@@ -1,6 +1,4 @@
-import { PrismaClient } from '../generated/prisma';
-
-const prisma = new PrismaClient();
+import prisma from '../config/database';
 
 export interface CreateRatingInput {
   reservationId: string;
@@ -152,11 +150,11 @@ class RatingService {
       };
     }
 
-    const totalScore = ratings.reduce((sum, r) => sum + r.score, 0);
+    const totalScore = ratings.reduce((sum: number, r: { score: number }) => sum + r.score, 0);
     const averageRating = totalScore / ratings.length;
 
     const distribution = ratings.reduce(
-      (acc, r) => {
+      (acc: Record<number, number>, r: { score: number }) => {
         acc[r.score] = (acc[r.score] || 0) + 1;
         return acc;
       },

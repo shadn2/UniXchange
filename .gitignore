@@ -44,3 +44,20 @@ Thumbs.db
 *.pem
 *.key
 .cache/
+
+# Firebase credentials (SENSITIVE - never commit!)
+firebase-service-account.json
+*-firebase-adminsdk-*.json
+google-services.json
+GoogleService-Info.plist
+
+# EAS Build
+eas.json
+
+# Mobile native folders (generated)
+src/mobile/android/
+src/mobile/ios/
+
+# Temp folders
+src/temp/
+temp/

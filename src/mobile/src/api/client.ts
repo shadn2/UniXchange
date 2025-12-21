@@ -5,9 +5,19 @@ import * as SecureStore from 'expo-secure-store';
 // Base API URL - Android emulator uses 10.0.2.2 to access host machine's localhost
 const getApiBaseUrl = () => {
   if (Platform.OS === 'android') {
-    // For Android emulator, use 10.0.2.2 to access host machine
-    // For physical device, replace with your machine's IP address (e.g., http://192.168.1.100:3000)
-    return 'http://10.0.2.2:3000/api/v1';
+    // Check if running on physical device or emulator
+    // Physical device: use your computer's IP address
+    // Emulator: use 10.0.2.2
+    
+    // TODO: Replace with your computer's IP address for physical device testing
+    // Run 'ipconfig' in PowerShell and find your IPv4 Address
+    const COMPUTER_IP = '192.168.0.145'; // <-- REPLACE THIS with your actual IP
+    
+    // Auto-detect: If you're running on emulator, it will use 10.0.2.2
+    // For physical device, it will use your computer's IP
+    return __DEV__ && Platform.constants?.Serial?.startsWith('emulator')
+      ? 'http://10.0.2.2:3000/api/v1'
+      : `http://${COMPUTER_IP}:3000/api/v1`;
   }
   // For iOS simulator and web
   return 'http://localhost:3000/api/v1';

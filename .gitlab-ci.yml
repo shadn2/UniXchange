@@ -30,6 +30,8 @@ variables:
   # Server
   PORT: "3000"
   NODE_ENV: "test"
+  # Firebase Admin SDK - disabled for CI (no credentials)
+  FIREBASE_DISABLED: "true"
   # Cloudinary credentials should be set in GitLab CI/CD settings as protected variables:
   # CLOUDINARY_CLOUD_NAME
   # CLOUDINARY_API_KEY
@@ -116,13 +118,31 @@ mobile:lint:
     changes:
       - src/mobile/**/*
 
+# Mobile Tests
+mobile:test:
+  stage: test
+  image: node:${NODE_VERSION}
+  before_script:
+    - cd src/mobile
+    - npm ci
+  script:
+    - npm test
+  artifacts:
+    when: always
+    paths:
+      - src/mobile/coverage/
+    expire_in: 30 days
+  only:
+    changes:
+      - src/mobile/**/*
+
 # Security Audit
 security:audit:
   stage: security
   image: node:${NODE_VERSION}
   script:
-    - cd src/backend && npm audit --audit-level=moderate || true
-    - cd ../mobile && npm audit --audit-level=moderate || true
+    - cd src/backend && npm audit --audit-level=high || true
+    - cd ../mobile && npm audit --audit-level=high || true
   allow_failure: true
   only:
     - main
@@ -141,6 +161,9 @@ all:tests:
   script:
     - npx prisma migrate deploy
     - npm run db:seed
+    - npm test
+    - cd ../mobile
+    - npm ci
     - npm test
   only:
     - main

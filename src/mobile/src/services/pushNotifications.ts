@@ -21,9 +21,34 @@ class PushNotificationService {
   private notificationListener: any;
   private responseListener: any;
 
-  async registerForPushNotifications(): Promise<PushNotificationToken | null> {
+  /**
+   * Check if push notifications are supported on current platform
+   */
+  isPushNotificationSupported(): boolean {
+    // Push notifications don't work in Expo Go (SDK 53+) or web browser
+    if (Platform.OS === 'web') {
+      console.log('Push notifications are not fully supported on web');
+      return false;
+    }
+
     if (!Device.isDevice) {
-      console.log('Must use physical device for Push Notifications');
+      console.log('Push notifications require a physical device');
+      return false;
+    }
+
+    // Check if running in Expo Go (development)
+    if (Constants.appOwnership === 'expo') {
+      console.log('Push notifications are not supported in Expo Go. Use a development build.');
+      return false;
+    }
+
+    return true;
+  }
+
+  async registerForPushNotifications(): Promise<PushNotificationToken | null> {
+    // Check platform support first
+    if (!this.isPushNotificationSupported()) {
+      console.log('Skipping push notification registration - not supported on this platform');
       return null;
     }
 
@@ -41,18 +66,7 @@ class PushNotificationService {
         return null;
       }
 
-      const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-      
-      if (!projectId) {
-        console.log('Project ID not found in app config');
-        return null;
-      }
-
-      const token = await Notifications.getExpoPushTokenAsync({
-        projectId,
-      });
-
-      // Android specific channel setup
+      // Android specific channel setup - do this BEFORE getting token
       if (Platform.OS === 'android') {
         await Notifications.setNotificationChannelAsync('default', {
           name: 'default',
@@ -62,12 +76,27 @@ class PushNotificationService {
         });
       }
 
+      // Get the device push token (FCM token for Android, APNs for iOS)
+      // This works directly with Firebase without needing Expo's push service
+      const deviceToken = await Notifications.getDevicePushTokenAsync();
+      console.log('📱 Got device push token:', deviceToken.data);
+
       return {
-        token: token.data,
-        type: 'expo',
+        token: deviceToken.data,
+        type: Platform.OS === 'android' ? 'fcm' : 'apns',
       };
-    } catch (error) {
-      console.error('Error registering for push notifications:', error);
+    } catch (error: any) {
+      // Check if it's Firebase configuration error
+      if (error.message?.includes('FirebaseApp')) {
+        console.log('ℹ️ Firebase not configured. To enable push notifications:');
+        console.log('1. Create Firebase project: https://console.firebase.google.com');
+        console.log('2. Add Android app and download google-services.json');
+        console.log('3. Place google-services.json in android/app/ folder');
+        console.log('4. Rebuild: npx expo run:android');
+        console.log('\nApp will continue to work without push notifications.');
+      } else {
+        console.error('Error registering for push notifications:', error);
+      }
       return null;
     }
   }
@@ -99,10 +128,10 @@ class PushNotificationService {
 
   removeNotificationListeners() {
     if (this.notificationListener) {
-      Notifications.removeNotificationSubscription(this.notificationListener);
+      this.notificationListener.remove();
     }
     if (this.responseListener) {
-      Notifications.removeNotificationSubscription(this.responseListener);
+      this.responseListener.remove();
     }
   }
 

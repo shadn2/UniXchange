@@ -1,23 +1,55 @@
-import { Expo, ExpoPushMessage, ExpoPushTicket } from 'expo-server-sdk';
-import { PrismaClient } from '../generated/prisma';
+import * as admin from 'firebase-admin';
+import prisma from '../config/database';
+import * as path from 'path';
+import * as fs from 'fs';
 
-const prisma = new PrismaClient();
-const expo = new Expo();
+// Check if Firebase is disabled (for CI/testing)
+const isFirebaseDisabled = process.env.FIREBASE_DISABLED === 'true';
+
+// Initialize Firebase Admin SDK
+const serviceAccountPath = path.join(__dirname, '../../firebase-service-account.json');
+
+if (!admin.apps.length && !isFirebaseDisabled) {
+  // Check if service account file exists
+  if (fs.existsSync(serviceAccountPath)) {
+    try {
+      admin.initializeApp({
+        credential: admin.credential.cert(serviceAccountPath),
+      });
+      console.log('✅ Firebase Admin SDK initialized');
+    } catch (error) {
+      console.error('Failed to initialize Firebase Admin:', error);
+    }
+  } else {
+    console.log('ℹ️ Firebase service account not found - push notifications disabled');
+    console.log('   To enable: add firebase-service-account.json to src/backend/');
+  }
+}
 
 interface NotificationPayload {
   title: string;
   body: string;
-  data?: any;
+  data?: Record<string, string>;
 }
 
 class NotificationService {
   /**
-   * Send push notification to a specific user
+   * Check if Firebase is available
+   */
+  private isFirebaseAvailable(): boolean {
+    return admin.apps.length > 0;
+  }
+
+  /**
+   * Send push notification to a specific user using FCM directly
    */
   async sendToUser(userId: string, notification: NotificationPayload): Promise<void> {
+    // Skip if Firebase is not initialized
+    if (!this.isFirebaseAvailable()) {
+      return;
+    }
+
     try {
-      // Get user's push token from database
-      // You'll need to add pushToken field to User model first
       const user = await prisma.user.findUnique({
         where: { id: userId },
         select: { id: true, pushToken: true } as any,
@@ -30,23 +62,35 @@ class NotificationService {
 
       const pushToken = (user as any).pushToken;
 
-      if (!Expo.isExpoPushToken(pushToken)) {
-        console.error(`Invalid Expo push token: ${pushToken}`);
-        return;
-      }
-
-      const message: ExpoPushMessage = {
-        to: pushToken,
-        sound: 'default',
-        title: notification.title,
-        body: notification.body,
+      const message: admin.messaging.Message = {
+        token: pushToken,
+        notification: {
+          title: notification.title,
+          body: notification.body,
+        },
         data: notification.data || {},
+        android: {
+          priority: 'high',
+          notification: {
+            sound: 'default',
+            channelId: 'default',
+          },
+        },
       };
 
-      const tickets = await expo.sendPushNotificationsAsync([message]);
-      console.log('Push notification sent:', tickets);
-    } catch (error) {
-      console.error('Error sending push notification:', error);
+      const response = await admin.messaging().send(message);
+      console.log('✅ FCM notification sent successfully:', response);
+    } catch (error: any) {
+      if (error.code === 'messaging/invalid-registration-token' || 
+          error.code === 'messaging/registration-token-not-registered') {
+        console.log(`Invalid/expired FCM token for user ${userId}, clearing token`);
+        await prisma.user.update({
+          where: { id: userId },
+          data: { pushToken: null } as any,
+        });
+      } else {
+        console.error('Error sending FCM notification:', error.message || error);
+      }
     }
   }
 
@@ -57,6 +101,11 @@ class NotificationService {
     userIds: string[],
     notification: NotificationPayload
   ): Promise<void> {
+    // Skip if Firebase is not initialized
+    if (!this.isFirebaseAvailable()) {
+      return;
+    }
+
     try {
       const users = await prisma.user.findMany({
         where: {
@@ -65,36 +114,43 @@ class NotificationService {
         select: { id: true, pushToken: true } as any,
       });
 
-      const messages: ExpoPushMessage[] = users
-        .filter((user: any) => user.pushToken && Expo.isExpoPushToken(user.pushToken))
-        .map((user: any) => ({
-          to: user.pushToken,
-          sound: 'default',
-          title: notification.title,
-          body: notification.body,
-          data: notification.data || {},
-        }));
+      const tokens = users
+        .filter((user: any) => user.pushToken)
+        .map((user: any) => user.pushToken);
 
-      if (messages.length === 0) {
+      if (tokens.length === 0) {
         console.log('No valid push tokens found for users');
         return;
       }
 
-      const chunks = expo.chunkPushNotifications(messages);
-      const tickets: ExpoPushTicket[] = [];
+      const message: admin.messaging.MulticastMessage = {
+        tokens,
+        notification: {
+          title: notification.title,
+          body: notification.body,
+        },
+        data: notification.data || {},
+        android: {
+          priority: 'high',
+          notification: {
+            sound: 'default',
+            channelId: 'default',
+          },
+        },
+      };
 
-      for (const chunk of chunks) {
-        try {
-          const ticketChunk = await expo.sendPushNotificationsAsync(chunk);
-          tickets.push(...ticketChunk);
-        } catch (error) {
-          console.error('Error sending push notification chunk:', error);
-        }
+      const response = await admin.messaging().sendEachForMulticast(message);
+      console.log(`✅ Sent ${response.successCount}/${tokens.length} FCM notifications`);
+      
+      if (response.failureCount > 0) {
+        response.responses.forEach((resp, idx) => {
+          if (!resp.success) {
+            console.error(`Failed to send to token ${idx}:`, resp.error?.message);
+          }
+        });
       }
-
-      console.log(`Sent ${tickets.length} push notifications`);
     } catch (error) {
-      console.error('Error sending push notifications to multiple users:', error);
+      console.error('Error sending FCM notifications to multiple users:', error);
     }
   }
 
