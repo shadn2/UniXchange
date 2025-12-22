@@ -138,16 +138,19 @@ model Chat {
 }
 
 model Message {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   content     String
-  read        Boolean  @default(false)
-  createdAt   DateTime @default(now())
+  read        Boolean   @default(false)
+  delivered   Boolean   @default(false)
+  deliveredAt DateTime?
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
   
   chatId      String
-  chat        Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  chat        Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
   
   senderId    String
-  sender      User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  sender      User      @relation(fields: [senderId], references: [id], onDelete: Cascade)
 
   @@index([chatId])
   @@index([senderId])
@@ -160,6 +163,8 @@ model Reservation {
   meetingTime     DateTime?
   meetingLocation String?
   status          ReservationStatus @default(PENDING)
+  reminder24hSent Boolean           @default(false)
+  reminder1hSent  Boolean           @default(false)
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
   
@@ -180,6 +185,7 @@ model Reservation {
   @@index([listingId])
   @@index([buyerId])
   @@index([sellerId])
+  @@index([meetingTime])
   @@map("reservations")
 }
 

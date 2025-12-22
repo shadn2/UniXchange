@@ -7,6 +7,8 @@ import {
   markComplete,
   cancelReservation,
   getUserReservations,
+  getUpcomingReservations,
+  updateMeetingDetails,
 } from '../controllers/reservation.controller';
 import { authenticate } from '../middleware/auth.middleware';
 
@@ -21,6 +23,9 @@ router.post('/', createReservation);
 // Get user's reservations
 router.get('/my', getUserReservations);
 
+// Get upcoming reservations with countdown
+router.get('/upcoming', getUpcomingReservations);
+
 // Get reservation by chat ID
 router.get('/chat/:chatId', getReservationByChatId);
 
@@ -32,6 +37,9 @@ router.patch('/:id/decline', declineReservation);
 
 // Mark reservation as complete (either party)
 router.patch('/:id/complete', markComplete);
+
+// Update meeting details (either party, only for accepted reservations)
+router.patch('/:id/meeting', updateMeetingDetails);
 
 // Cancel reservation (either party)
 router.patch('/:id/cancel', cancelReservation);

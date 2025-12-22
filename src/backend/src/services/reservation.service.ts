@@ -1,5 +1,6 @@
 import prisma from '../config/database';
 import notificationService from './notification.service';
+import { getIO } from '../websocket/socket';
 
 interface CreateReservationInput {
   chatId: string;
@@ -174,6 +175,22 @@ class ReservationService {
       },
     });
 
+    // Emit socket event for real-time update
+    try {
+      const io = getIO();
+      const chatId = reservation.chatId;
+      io.to(`chat:${chatId}`).emit('reservation:updated', {
+        ...updated,
+        chatId,
+      });
+      io.to(`user:${reservation.buyerId}`).emit('reservation:updated', {
+        ...updated,
+        chatId,
+      });
+    } catch (socketErr) {
+      console.error('Failed to emit reservation update:', socketErr);
+    }
+
     return updated;
   }
 
@@ -273,6 +290,23 @@ class ReservationService {
       },
     });
 
+    // Emit socket event for real-time update
+    try {
+      const io = getIO();
+      const chatId = reservation.chatId;
+      io.to(`chat:${chatId}`).emit('reservation:updated', {
+        ...updated,
+        chatId,
+      });
+      // Also notify the other user directly
+      io.to(`user:${otherUserId}`).emit('reservation:updated', {
+        ...updated,
+        chatId,
+      });
+    } catch (socketErr) {
+      console.error('Failed to emit reservation update:', socketErr);
+    }
+
     return updated;
   }
 
@@ -328,6 +362,81 @@ class ReservationService {
     });
 
     return { success: true };
+  }
+
+  /**
+   * Update meeting details (either party can update for accepted reservations)
+   */
+  async updateMeetingDetails(
+    reservationId: string,
+    userId: string,
+    data: { meetingLocation?: string; meetingTime?: Date }
+  ) {
+    const reservation = await prisma.reservation.findUnique({
+      where: { id: reservationId },
+      include: {
+        listing: { select: { title: true } },
+        buyer: { select: { id: true, fullName: true } },
+        seller: { select: { id: true, fullName: true } },
+      },
+    });
+
+    if (!reservation) {
+      throw new Error('Reservation not found');
+    }
+
+    if (reservation.buyerId !== userId && reservation.sellerId !== userId) {
+      throw new Error('You are not part of this reservation');
+    }
+
+    if (reservation.status !== 'ACCEPTED') {
+      throw new Error('Meeting details can only be set for accepted reservations');
+    }
+
+    const updated = await prisma.reservation.update({
+      where: { id: reservationId },
+      data: {
+        meetingLocation: data.meetingLocation,
+        meetingTime: data.meetingTime,
+      },
+      include: {
+        buyer: { select: { id: true, fullName: true, profileImageUrl: true } },
+        seller: { select: { id: true, fullName: true, profileImageUrl: true } },
+        listing: { select: { id: true, title: true, price: true, images: true } },
+        ratings: { select: { id: true, raterId: true } },
+      },
+    });
+
+    // Notify the other party
+    const otherUserId = userId === reservation.buyerId ? reservation.sellerId : reservation.buyerId;
+    const currentUserName = userId === reservation.buyerId ? reservation.buyer.fullName : reservation.seller.fullName;
+    
+    await notificationService.sendToUser(otherUserId, {
+      title: 'Meeting Details Updated 📍',
+      body: `${currentUserName} updated the meeting details for "${reservation.listing.title}"`,
+      data: {
+        type: 'meeting_updated',
+        reservationId,
+      },
+    });
+
+    // Emit socket event for real-time update
+    try {
+      const io = getIO();
+      const chatId = reservation.chatId;
+      io.to(`chat:${chatId}`).emit('reservation:updated', {
+        ...updated,
+        chatId,
+      });
+      io.to(`user:${otherUserId}`).emit('reservation:updated', {
+        ...updated,
+        chatId,
+      });
+    } catch (socketErr) {
+      console.error('Failed to emit reservation update:', socketErr);
+    }
+
+    return updated;
   }
 
   /**

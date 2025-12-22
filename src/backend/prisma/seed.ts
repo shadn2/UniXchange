@@ -11,6 +11,31 @@ const SALT_ROUNDS = 12;
 async function main() {
   console.log('🌱 Seeding database...\n');
 
+  // Create test user
+  console.log('👤 Creating test user...');
+  const testUserExists = await prisma.user.findUnique({
+    where: { email: 'test@dcu.ie' }
+  });
+
+  if (!testUserExists) {
+    const testUserHash = await bcrypt.hash('Test123!', SALT_ROUNDS);
+    const testUser = await prisma.user.create({
+      data: {
+        email: 'test@dcu.ie',
+        passwordHash: testUserHash,
+        fullName: 'Test User',
+        verified: true,
+        role: 'STUDENT',
+        bio: 'Test account for messaging',
+        reputationScore: 5.0,
+      }
+    });
+    console.log(`✅ Created test user: ${testUser.email} (ID: ${testUser.id})`);
+    console.log('   🔑 Password: Test123!');
+  } else {
+    console.log(`⚠️  Test user already exists: ${testUserExists.email}`);
+  }
+
   // Seed allowed domains
   const domains = [
     { domain: 'dcu.ie', description: 'Dublin City University' },
@@ -20,7 +45,7 @@ async function main() {
     // { domain: 'ucd.ie', description: 'University College Dublin' },
   ];
 
-  console.log('📧 Adding allowed email domains...');
+  console.log('\n📧 Adding allowed email domains...');
   
   for (const domain of domains) {
     const existing = await prisma.allowedDomain.findUnique({

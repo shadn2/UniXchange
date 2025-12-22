@@ -278,7 +278,7 @@ export default function ReportsPage() {
                           )}
                         </div>
                         <div>
-                          <p className="font-medium">#{report.id.slice(0, 8)}</p>
+                          <p className="font-medium">{report.reportedUser?.fullName || report.reportedListing?.title || `#${report.id.slice(0, 8)}`}</p>
                           <p className="text-xs text-muted-foreground">
                             by {report.reporter?.fullName || "Unknown"}
                           </p>
@@ -316,6 +316,7 @@ export default function ReportsPage() {
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem
                             onClick={() => handleStatusChange(report.id, "UNDER_REVIEW")}
+                            className="text-blue-600"
                           >
                             <Eye className="mr-2 h-4 w-4" />
                             Start Review
@@ -323,14 +324,16 @@ export default function ReportsPage() {
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
                             onClick={() => openActionModal(report, "WARNING")}
+                            className="text-yellow-600"
                           >
-                            <AlertTriangle className="mr-2 h-4 w-4 text-yellow-500" />
+                            <AlertTriangle className="mr-2 h-4 w-4" />
                             Issue Warning
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => openActionModal(report, "TEMPORARY_SUSPENSION")}
+                            className="text-orange-600"
                           >
-                            <XCircle className="mr-2 h-4 w-4 text-orange-500" />
+                            <XCircle className="mr-2 h-4 w-4" />
                             Suspend User
                           </DropdownMenuItem>
                           <DropdownMenuItem
@@ -343,14 +346,16 @@ export default function ReportsPage() {
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
                             onClick={() => handleStatusChange(report.id, "RESOLVED")}
+                            className="text-green-600"
                           >
-                            <CheckCircle className="mr-2 h-4 w-4 text-green-500" />
+                            <CheckCircle className="mr-2 h-4 w-4" />
                             Mark Resolved
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => handleStatusChange(report.id, "DISMISSED")}
+                            className="text-gray-600"
                           >
-                            <XCircle className="mr-2 h-4 w-4 text-gray-500" />
+                            <XCircle className="mr-2 h-4 w-4" />
                             Dismiss
                           </DropdownMenuItem>
                         </DropdownMenuContent>

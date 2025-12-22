@@ -9,6 +9,7 @@ import reservationRoutes from './reservation.routes';
 import reportRoutes from './report.routes';
 import moderationRoutes from './moderation.routes';
 import adminRoutes from './admin.routes';
+import safetyRoutes from './safety.routes';
 
 const router = Router();
 
@@ -23,5 +24,6 @@ router.use('/reservations', reservationRoutes);
 router.use('/reports', reportRoutes);
 router.use('/moderation', moderationRoutes);
 router.use('/admin', adminRoutes);
+router.use('/safety', safetyRoutes);
 
 export default router;

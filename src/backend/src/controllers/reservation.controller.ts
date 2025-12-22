@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import reservationService from '../services/reservation.service';
+import { reservationScheduler } from '../services/reservation-scheduler.service';
 
 export const createReservation = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -123,6 +124,31 @@ export const cancelReservation = async (req: Request, res: Response): Promise<vo
   }
 };
 
+export const updateMeetingDetails = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const { meetingLocation, meetingTime } = req.body;
+    const userId = req.user!.id;
+
+    const reservation = await reservationService.updateMeetingDetails(
+      id,
+      userId,
+      {
+        meetingLocation,
+        meetingTime: meetingTime ? new Date(meetingTime) : undefined,
+      }
+    );
+
+    res.json({ success: true, data: reservation });
+  } catch (error) {
+    console.error('Update meeting details error:', error);
+    res.status(400).json({ 
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to update meeting details' 
+    });
+  }
+};
+
 export const getUserReservations = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.user!.id;
@@ -139,6 +165,22 @@ export const getUserReservations = async (req: Request, res: Response): Promise<
     res.status(400).json({ 
       success: false,
       error: error instanceof Error ? error.message : 'Failed to get reservations' 
+    });
+  }
+};
+
+export const getUpcomingReservations = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const userId = req.user!.id;
+
+    const reservations = await reservationScheduler.getUpcomingReservations(userId);
+
+    res.json({ success: true, data: reservations });
+  } catch (error) {
+    console.error('Get upcoming reservations error:', error);
+    res.status(400).json({ 
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to get upcoming reservations' 
     });
   }
 };

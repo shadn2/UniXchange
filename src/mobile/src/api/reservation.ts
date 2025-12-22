@@ -101,3 +101,15 @@ export const cancelReservation = async (reservationId: string): Promise<{ succes
   );
   return response.data.data;
 };
+
+// Update meeting details (location/time)
+export const updateMeetingDetails = async (
+  reservationId: string,
+  data: { meetingLocation?: string; meetingTime?: string }
+): Promise<Reservation> => {
+  const response = await api.patch<{ success: boolean; data: Reservation }>(
+    `/reservations/${reservationId}/meeting`,
+    data
+  );
+  return response.data.data;
+};

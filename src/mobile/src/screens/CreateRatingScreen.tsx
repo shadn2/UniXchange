@@ -34,7 +34,7 @@ interface UserInfo {
 }
 
 export default function CreateRatingScreen({ navigation, route }: Props) {
-  const { reservationId, targetUserId } = route.params;
+  const { reservationId, targetUserId, chatId } = route.params;
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -83,7 +83,7 @@ export default function CreateRatingScreen({ navigation, route }: Props) {
       Alert.alert(
         'Review Submitted! 🎉',
         'Thank you for your feedback!',
-        [{ text: 'OK', onPress: () => navigation.goBack() }]
+        [{ text: 'OK', onPress: () => navigation.replace('Chat', { chatId }) }]
       );
     } catch (err) {
       Alert.alert('Error', err instanceof Error ? err.message : 'Failed to submit review');
@@ -153,6 +153,8 @@ export default function CreateRatingScreen({ navigation, route }: Props) {
         <TextInput
           mode="outlined"
           placeholder="Share your experience with this user..."
+          placeholderTextColor="#999"
+          textColor="#000"
           value={comment}
           onChangeText={setComment}
           multiline

@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import { prisma } from '../config/database';
 import { z } from 'zod';
 import { generateAccessToken, generateRefreshToken } from '../utils';
+import { dataRetentionService } from '../services/data-retention.service';
 
 // BCrypt salt rounds
 const SALT_ROUNDS = 12;
@@ -867,32 +868,51 @@ class AdminController {
       const days = parseInt(period as string);
       const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
-      // Get user growth data (using Prisma field mapping)
-      const userGrowth = await prisma.$queryRaw<Array<{ date: Date; count: bigint }>>`
-        SELECT DATE_TRUNC('day', "createdAt")::date as date, COUNT(*)::int as count
-        FROM users
-        WHERE "createdAt" >= ${startDate}
-        GROUP BY DATE_TRUNC('day', "createdAt")
-        ORDER BY date
-      `;
+      // Get user growth data using Prisma groupBy instead of raw SQL
+      const users = await prisma.user.findMany({
+        where: { createdAt: { gte: startDate } },
+        select: { createdAt: true },
+      });
+
+      // Group by date manually
+      const userGrowthMap = new Map<string, number>();
+      users.forEach(u => {
+        const dateKey = u.createdAt.toISOString().split('T')[0];
+        userGrowthMap.set(dateKey, (userGrowthMap.get(dateKey) || 0) + 1);
+      });
+      const userGrowth = Array.from(userGrowthMap.entries())
+        .map(([date, count]) => ({ date: new Date(date), count }))
+        .sort((a, b) => a.date.getTime() - b.date.getTime());
 
       // Get listing growth data
-      const listingGrowth = await prisma.$queryRaw<Array<{ date: Date; count: bigint }>>`
-        SELECT DATE_TRUNC('day', "createdAt")::date as date, COUNT(*)::int as count
-        FROM listings
-        WHERE "createdAt" >= ${startDate}
-        GROUP BY DATE_TRUNC('day', "createdAt")
-        ORDER BY date
-      `;
+      const listings = await prisma.listing.findMany({
+        where: { createdAt: { gte: startDate } },
+        select: { createdAt: true },
+      });
+
+      const listingGrowthMap = new Map<string, number>();
+      listings.forEach(l => {
+        const dateKey = l.createdAt.toISOString().split('T')[0];
+        listingGrowthMap.set(dateKey, (listingGrowthMap.get(dateKey) || 0) + 1);
+      });
+      const listingGrowth = Array.from(listingGrowthMap.entries())
+        .map(([date, count]) => ({ date: new Date(date), count }))
+        .sort((a, b) => a.date.getTime() - b.date.getTime());
 
       // Get report trends
-      const reportTrends = await prisma.$queryRaw<Array<{ date: Date; count: bigint }>>`
-        SELECT DATE_TRUNC('day', "createdAt")::date as date, COUNT(*)::int as count
-        FROM reports
-        WHERE "createdAt" >= ${startDate}
-        GROUP BY DATE_TRUNC('day', "createdAt")
-        ORDER BY date
-      `;
+      const reports = await prisma.report.findMany({
+        where: { createdAt: { gte: startDate } },
+        select: { createdAt: true },
+      });
+
+      const reportTrendsMap = new Map<string, number>();
+      reports.forEach(r => {
+        const dateKey = r.createdAt.toISOString().split('T')[0];
+        reportTrendsMap.set(dateKey, (reportTrendsMap.get(dateKey) || 0) + 1);
+      });
+      const reportTrends = Array.from(reportTrendsMap.entries())
+        .map(([date, count]) => ({ date: new Date(date), count }))
+        .sort((a, b) => a.date.getTime() - b.date.getTime());
 
       // Get category distribution - filter out categories with no listings
       const categoryDistribution = await prisma.category.findMany({
@@ -945,6 +965,165 @@ class AdminController {
       res.status(500).json({
         success: false,
         message: 'Failed to fetch analytics',
+        error: error.message,
+      });
+    }
+  }
+
+  /**
+   * Export moderation metrics as CSV or JSON
+   * GET /api/admin/analytics/export
+   */
+  async exportMetrics(req: Request, res: Response) {
+    try {
+      const { format = 'json', startDate, endDate } = req.query;
+
+      // Build date filter
+      const dateFilter: any = {};
+      if (startDate) {
+        dateFilter.gte = new Date(startDate as string);
+      }
+      if (endDate) {
+        dateFilter.lte = new Date(endDate as string);
+      }
+
+      // Fetch comprehensive metrics
+      const [
+        moderationActions,
+        reports,
+        userStats,
+        listingStats,
+      ] = await Promise.all([
+        // Moderation actions summary
+        prisma.moderationAction.groupBy({
+          by: ['action'],
+          _count: true,
+          where: dateFilter.gte || dateFilter.lte ? { createdAt: dateFilter } : undefined,
+        }),
+        // Reports summary
+        prisma.report.groupBy({
+          by: ['status', 'reason'],
+          _count: true,
+          _avg: { riskScore: true },
+          where: dateFilter.gte || dateFilter.lte ? { createdAt: dateFilter } : undefined,
+        }),
+        // User activity
+        prisma.user.aggregate({
+          _count: true,
+          where: dateFilter.gte || dateFilter.lte ? { createdAt: dateFilter } : undefined,
+        }),
+        // Listing activity
+        prisma.listing.groupBy({
+          by: ['status'],
+          _count: true,
+          where: dateFilter.gte || dateFilter.lte ? { createdAt: dateFilter } : undefined,
+        }),
+      ]);
+
+      // Also get detailed moderation action records for CSV export
+      const actionRecords = await prisma.moderationAction.findMany({
+        where: dateFilter.gte || dateFilter.lte ? { createdAt: dateFilter } : undefined,
+        orderBy: { createdAt: 'desc' },
+        take: 1000,
+      });
+
+      // Fetch moderator and target user info separately
+      const moderatorIds = [...new Set(actionRecords.map(a => a.moderatorId))];
+      const targetUserIds = [...new Set(actionRecords.filter(a => a.targetUserId).map(a => a.targetUserId!))];
+      
+      const [moderators, targetUsers] = await Promise.all([
+        prisma.user.findMany({
+          where: { id: { in: moderatorIds } },
+          select: { id: true, fullName: true, email: true },
+        }),
+        prisma.user.findMany({
+          where: { id: { in: targetUserIds } },
+          select: { id: true, fullName: true, email: true },
+        }),
+      ]);
+
+      const moderatorMap = new Map(moderators.map(m => [m.id, m]));
+      const targetUserMap = new Map(targetUsers.map(u => [u.id, u]));
+
+      const metrics = {
+        exportedAt: new Date().toISOString(),
+        dateRange: {
+          start: startDate || 'all time',
+          end: endDate || 'now',
+        },
+        summary: {
+          moderationActions: moderationActions.map(a => ({
+            type: a.action,
+            count: a._count,
+          })),
+          reports: reports.map(r => ({
+            status: r.status,
+            reason: r.reason,
+            count: r._count,
+            avgRiskScore: r._avg.riskScore?.toFixed(2) || 0,
+          })),
+          newUsers: userStats._count,
+          listingsByStatus: listingStats.map(l => ({
+            status: l.status,
+            count: l._count,
+          })),
+        },
+        detailedActions: actionRecords.map(a => {
+          const moderator = moderatorMap.get(a.moderatorId);
+          const targetUser = a.targetUserId ? targetUserMap.get(a.targetUserId) : null;
+          return {
+            id: a.id,
+            actionType: a.action,
+            reason: a.reason,
+            moderatorId: moderator?.id,
+            moderatorName: moderator?.fullName,
+            targetUserId: targetUser?.id,
+            targetUserName: targetUser?.fullName,
+            targetListingId: a.listingId,
+            createdAt: a.createdAt.toISOString(),
+          };
+        }),
+      };
+
+      if (format === 'csv') {
+        // Generate CSV
+        const csvRows: string[] = [];
+        
+        // Header
+        csvRows.push('Action ID,Action Type,Reason,Moderator ID,Moderator Name,Target User ID,Target User Name,Listing ID,Created At');
+        
+        // Data rows
+        for (const action of metrics.detailedActions) {
+          csvRows.push([
+            action.id,
+            action.actionType,
+            `"${action.reason?.replace(/"/g, '""') || ''}"`,
+            action.moderatorId || '',
+            action.moderatorName || '',
+            action.targetUserId || '',
+            action.targetUserName || '',
+            action.targetListingId || '',
+            action.createdAt,
+          ].join(','));
+        }
+
+        res.setHeader('Content-Type', 'text/csv');
+        res.setHeader('Content-Disposition', `attachment; filename="moderation-metrics-${new Date().toISOString().split('T')[0]}.csv"`);
+        return res.send(csvRows.join('\n'));
+      }
+
+      // Default: JSON format
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Content-Disposition', `attachment; filename="moderation-metrics-${new Date().toISOString().split('T')[0]}.json"`);
+      res.json({
+        success: true,
+        data: metrics,
+      });
+    } catch (error: any) {
+      console.error('Export metrics error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to export metrics',
         error: error.message,
       });
     }
@@ -1049,6 +1228,49 @@ class AdminController {
       res.status(500).json({
         success: false,
         message: 'Failed to change password',
+        error: error.message,
+      });
+    }
+  }
+
+  /**
+   * Get data retention summary
+   * GET /api/admin/retention
+   */
+  async getRetentionSummary(req: Request, res: Response) {
+    try {
+      const summary = await dataRetentionService.getRetentionSummary();
+      res.json({
+        success: true,
+        data: summary,
+      });
+    } catch (error: any) {
+      console.error('Get retention summary error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to get retention summary',
+        error: error.message,
+      });
+    }
+  }
+
+  /**
+   * Trigger manual data cleanup
+   * POST /api/admin/retention/cleanup
+   */
+  async triggerCleanup(req: Request, res: Response) {
+    try {
+      const results = await dataRetentionService.manualCleanup();
+      res.json({
+        success: true,
+        message: 'Data cleanup completed',
+        data: results,
+      });
+    } catch (error: any) {
+      console.error('Manual cleanup error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Failed to run data cleanup',
         error: error.message,
       });
     }

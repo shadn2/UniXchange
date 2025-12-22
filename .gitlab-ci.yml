@@ -136,6 +136,37 @@ mobile:test:
     changes:
       - src/mobile/**/*
 
+# Admin Dashboard Linting
+admin:lint:
+  stage: lint
+  image: node:${NODE_VERSION}
+  before_script:
+    - cd src/admin
+    - npm ci
+  script:
+    - npx tsc --noEmit
+  only:
+    changes:
+      - src/admin/**/*
+
+# Admin Dashboard Tests
+admin:test:
+  stage: test
+  image: node:${NODE_VERSION}
+  before_script:
+    - cd src/admin
+    - npm ci
+  script:
+    - npm test
+  artifacts:
+    when: always
+    paths:
+      - src/admin/coverage/
+    expire_in: 30 days
+  only:
+    changes:
+      - src/admin/**/*
+
 # Security Audit
 security:audit:
   stage: security
@@ -143,6 +174,7 @@ security:audit:
   script:
     - cd src/backend && npm audit --audit-level=high || true
     - cd ../mobile && npm audit --audit-level=high || true
+    - cd ../admin && npm audit --audit-level=high || true
   allow_failure: true
   only:
     - main
@@ -163,6 +195,9 @@ all:tests:
     - npm run db:seed
     - npm test
     - cd ../mobile
+    - npm ci
+    - npm test
+    - cd ../admin
     - npm ci
     - npm test
   only:

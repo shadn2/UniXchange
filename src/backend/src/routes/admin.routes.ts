@@ -30,6 +30,7 @@ router.delete('/listings/:listingId', authenticate, requireModerator, adminContr
 // Statistics and analytics routes
 router.get('/stats/dashboard', authenticate, requireModerator, adminController.getDashboardStats);
 router.get('/stats/analytics', authenticate, requireModerator, adminController.getAnalytics);
+router.get('/stats/export', authenticate, requireAdmin, adminController.exportMetrics);
 
 // Moderation actions history
 router.get('/moderation/actions', authenticate, requireModerator, adminController.getModerationActions);
@@ -37,5 +38,9 @@ router.get('/moderation/actions', authenticate, requireModerator, adminControlle
 // Settings routes
 router.put('/settings', authenticate, requireModerator, adminController.updateSettings);
 router.put('/settings/password', authenticate, requireModerator, adminController.changePassword);
+
+// Data retention routes (admin only)
+router.get('/retention', authenticate, requireAdmin, adminController.getRetentionSummary);
+router.post('/retention/cleanup', authenticate, requireAdmin, adminController.triggerCleanup);
 
 export default router;

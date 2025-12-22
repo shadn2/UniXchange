@@ -10,6 +10,7 @@ import {
   Modal,
   Dimensions,
   Image,
+  ScrollView,
 } from 'react-native';
 import {
   Text,
@@ -21,12 +22,20 @@ import {
   Surface,
   Chip,
   Divider,
+  Menu,
 } from 'react-native-paper';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
 import { MainStackParamList } from '../navigation/types';
 import { useMessageStore, useAuthStore } from '../store';
 import { Message } from '../api/message';
+import socketService, {
+  Message as SocketMessage,
+  TypingEvent,
+  ReadReceiptEvent,
+  DeliveryReceiptEvent,
+  ReservationUpdatedEvent,
+} from '../services/socketService';
 import {
   Reservation,
   getReservationByChatId,
@@ -35,7 +44,9 @@ import {
   declineReservation,
   markComplete,
   cancelReservation,
+  updateMeetingDetails,
 } from '../api/reservation';
+import { reportUser } from '../api/report';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -59,6 +70,12 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
   const [sending, setSending] = useState(false);
   const flatListRef = useRef<FlatList>(null);
   const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Real-time state
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isOtherUserTyping, setIsOtherUserTyping] = useState(false);
+  const [messageStatuses, setMessageStatuses] = useState<Map<string, { delivered: boolean; read: boolean }>>(new Map());
 
   // Reservation state
   const [reservation, setReservation] = useState<Reservation | null>(null);
@@ -66,6 +83,17 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
   const [showOfferModal, setShowOfferModal] = useState(false);
   const [offerPrice, setOfferPrice] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
+
+  // Meeting spot state
+  const [showMeetingModal, setShowMeetingModal] = useState(false);
+  const [meetingLocation, setMeetingLocation] = useState('');
+  const [meetingTime, setMeetingTime] = useState('');
+
+  // Report user state
+  const [showReportMenu, setShowReportMenu] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [reportReason, setReportReason] = useState('');
+  const [reportDescription, setReportDescription] = useState('');
 
   const loadChat = useCallback(async (silent = false) => {
     try {
@@ -87,30 +115,176 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
     }
   }, [chatId]);
 
+  // Sync messages from currentChat to local state
+  useEffect(() => {
+    if (currentChat?.messages) {
+      setMessages(prev => {
+        // Merge messages from server with local messages
+        const messageMap = new Map<string, Message>();
+        
+        // Add existing local messages first
+        prev.forEach(msg => {
+          messageMap.set(msg.id, msg);
+        });
+        
+        // Add or update with server messages
+        currentChat.messages.forEach(msg => {
+          messageMap.set(msg.id, msg);
+        });
+        
+        // Convert back to array and sort by createdAt
+        const merged = Array.from(messageMap.values()).sort((a, b) => 
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        );
+        
+        return merged;
+      });
+    }
+  }, [currentChat?.messages]);
+
+  // Socket.IO integration
+  useEffect(() => {
+    let mounted = true;
+    
+    const initSocket = async () => {
+      // Connect to socket if not already connected
+      await socketService.connect();
+      
+      if (!mounted) return;
+      
+      // Join the chat room once connected
+      if (socketService.isConnected()) {
+        socketService.joinChat(chatId);
+        console.log('Joined chat room:', chatId);
+      } else {
+        console.log('Socket not connected, will use polling');
+      }
+    };
+    
+    initSocket();
+
+    // Listen for new messages
+    const unsubMessage = socketService.onMessage((message: SocketMessage) => {
+      if (message.chatId === chatId) {
+        console.log('Received message via socket:', message.id);
+        setMessages(prev => {
+          // Avoid duplicates
+          if (prev.some(m => m.id === message.id)) {
+            return prev;
+          }
+          return [...prev, message as unknown as Message];
+        });
+        
+        // Mark as read if the message is from the other user
+        if (message.senderId !== user?.id) {
+          socketService.markAsRead(chatId, [message.id]);
+        }
+      }
+    });
+
+    // Listen for socket connection to join chat room
+    const unsubConnect = socketService.onConnect(() => {
+      console.log('Socket connected, joining chat room');
+      socketService.joinChat(chatId);
+    });
+
+    // Listen for typing start
+    const unsubTypingStart = socketService.onTypingStart((event: TypingEvent) => {
+      if (event.chatId === chatId && event.userId !== user?.id) {
+        setIsOtherUserTyping(true);
+      }
+    });
+
+    // Listen for typing stop
+    const unsubTypingStop = socketService.onTypingStop((event: TypingEvent) => {
+      if (event.chatId === chatId && event.userId !== user?.id) {
+        setIsOtherUserTyping(false);
+      }
+    });
+
+    // Listen for read receipts
+    const unsubReadReceipt = socketService.onReadReceipt((event: ReadReceiptEvent) => {
+      if (event.chatId === chatId) {
+        setMessageStatuses(prev => {
+          const newMap = new Map(prev);
+          event.messageIds.forEach(id => {
+            const existing = newMap.get(id) || { delivered: true, read: false };
+            newMap.set(id, { ...existing, read: true });
+          });
+          return newMap;
+        });
+      }
+    });
+
+    // Listen for delivery receipts
+    const unsubDeliveryReceipt = socketService.onDeliveryReceipt((event: DeliveryReceiptEvent) => {
+      if (event.chatId === chatId) {
+        setMessageStatuses(prev => {
+          const newMap = new Map(prev);
+          event.messageIds.forEach(id => {
+            const existing = newMap.get(id) || { delivered: false, read: false };
+            newMap.set(id, { ...existing, delivered: true });
+          });
+          return newMap;
+        });
+      }
+    });
+
+    // Listen for reservation updates (status changes, meeting details)
+    const unsubReservation = socketService.onReservationUpdate((event: ReservationUpdatedEvent) => {
+      if (event.chatId === chatId) {
+        console.log('Reservation updated via socket:', event.status);
+        setReservation(event as unknown as Reservation);
+      }
+    });
+
+    // Mark existing unread messages as read when entering the chat
+    setTimeout(() => {
+      socketService.markAsRead(chatId);
+    }, 500);
+
+    return () => {
+      // Leave chat room and clean up
+      mounted = false;
+      socketService.leaveChat(chatId);
+      unsubMessage();
+      unsubConnect();
+      unsubTypingStart();
+      unsubTypingStop();
+      unsubReadReceipt();
+      unsubDeliveryReceipt();
+      unsubReservation();
+    };
+  }, [chatId, user?.id]);
+
   useEffect(() => {
     loadChat();
     loadReservation();
 
+    // Reduced polling interval since we have real-time updates now
     pollingIntervalRef.current = setInterval(() => {
       loadChat(true);
       loadReservation();
-    }, 5000);
+    }, 30000); // Poll every 30 seconds as backup
 
     return () => {
       clearCurrentChat();
       if (pollingIntervalRef.current) {
         clearInterval(pollingIntervalRef.current);
       }
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
     };
   }, [chatId, loadChat, loadReservation, clearCurrentChat]);
 
   useEffect(() => {
-    if (currentChat && currentChat.messages && currentChat.messages.length > 0) {
+    if (messages && messages.length > 0) {
       setTimeout(() => {
         flatListRef.current?.scrollToEnd({ animated: true });
       }, 100);
     }
-  }, [currentChat?.messages?.length]);
+  }, [messages?.length]);
 
   const handleSend = async () => {
     if (!messageText.trim() || sending) return;
@@ -119,13 +293,43 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
     setMessageText('');
     setSending(true);
 
+    // Stop typing indicator
+    socketService.stopTyping(chatId);
+
     try {
+      // Always use REST API to send - this ensures the message is saved in the database
+      // Socket.IO is used for real-time updates (receiving), not sending
       await sendMessage(chatId, textToSend);
+      setSending(false);
+      
+      // The message will appear via:
+      // 1. Immediate update from sendMessage in the store (adds to currentChat.messages)
+      // 2. Socket.IO message:new event for real-time sync
     } catch (err) {
       console.error('Failed to send message:', err);
       setMessageText(textToSend);
-    } finally {
       setSending(false);
+    }
+  };
+
+  // Handle typing indicator
+  const handleTextChange = (text: string) => {
+    setMessageText(text);
+    
+    if (text.length > 0) {
+      socketService.startTyping(chatId);
+      
+      // Clear existing timeout
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+      
+      // Stop typing after 2 seconds of no input
+      typingTimeoutRef.current = setTimeout(() => {
+        socketService.stopTyping(chatId);
+      }, 2000);
+    } else {
+      socketService.stopTyping(chatId);
     }
   };
 
@@ -260,7 +464,59 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
     navigation.navigate('CreateRating', {
       reservationId: reservation.id,
       targetUserId: otherUserId,
+      chatId,
     });
+  };
+
+  // Handle updating meeting details
+  const handleUpdateMeetingDetails = async () => {
+    if (!reservation) return;
+    
+    if (!meetingLocation.trim() && !meetingTime.trim()) {
+      Alert.alert('Missing Info', 'Please enter a location or time');
+      return;
+    }
+
+    try {
+      setActionLoading(true);
+      const updatedReservation = await updateMeetingDetails(reservation.id, {
+        meetingLocation: meetingLocation.trim() || undefined,
+        meetingTime: meetingTime.trim() || undefined,
+      });
+      setReservation(updatedReservation);
+      setShowMeetingModal(false);
+      setMeetingLocation('');
+      setMeetingTime('');
+      Alert.alert('Meeting Details Updated! 📍', 'The other party has been notified.');
+    } catch (err) {
+      Alert.alert('Error', err instanceof Error ? err.message : 'Failed to update meeting details');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // Handle reporting a user
+  const handleReportUser = async () => {
+    if (!currentChat) return;
+    
+    if (!reportReason.trim()) {
+      Alert.alert('Missing Info', 'Please select a reason for reporting');
+      return;
+    }
+
+    try {
+      setActionLoading(true);
+      const otherUser = user?.id === currentChat.buyer.id ? currentChat.seller : currentChat.buyer;
+      await reportUser(otherUser.id, reportReason, reportDescription.trim() || undefined);
+      setShowReportModal(false);
+      setReportReason('');
+      setReportDescription('');
+      Alert.alert('Report Submitted', 'Thank you for helping keep our community safe. We will review your report.');
+    } catch (err) {
+      Alert.alert('Error', err instanceof Error ? err.message : 'Failed to submit report');
+    } finally {
+      setActionLoading(false);
+    }
   };
 
   const isBuyer = user?.id === currentChat?.buyer.id;
@@ -268,6 +524,9 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
 
   const renderMessage = ({ item }: { item: Message }) => {
     const isMyMessage = item.senderId === user?.id;
+    const status = messageStatuses.get(item.id);
+    const isRead = status?.read || item.read;
+    const isDelivered = status?.delivered || (item as any).delivered;
 
     return (
       <View
@@ -279,7 +538,7 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
         {!isMyMessage && (
           <Avatar.Image
             size={28}
-            source={{ uri: item.sender.profileImageUrl || 'https://via.placeholder.com/28' }}
+            source={{ uri: item.sender?.profileImageUrl || 'https://via.placeholder.com/28' }}
             style={styles.avatar}
           />
         )}
@@ -295,12 +554,19 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
           >
             {item.content}
           </Text>
-          <Text style={[styles.messageTime, isMyMessage && styles.myMessageTime]}>
-            {new Date(item.createdAt).toLocaleTimeString([], {
-              hour: '2-digit',
-              minute: '2-digit',
-            })}
-          </Text>
+          <View style={styles.messageFooter}>
+            <Text style={[styles.messageTime, isMyMessage && styles.myMessageTime]}>
+              {new Date(item.createdAt).toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </Text>
+            {isMyMessage && (
+              <Text style={[styles.messageStatus, isRead ? styles.readStatus : styles.deliveredStatus]}>
+                {isRead ? ' ✓✓' : isDelivered ? ' ✓' : ''}
+              </Text>
+            )}
+          </View>
         </View>
       </View>
     );
@@ -335,6 +601,55 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
             </View>
           )}
         </View>
+
+        {/* Meeting Details for Accepted reservations */}
+        {reservation.status === 'ACCEPTED' && (
+          <>
+            <Divider style={styles.divider} />
+            <View style={styles.meetingDetails}>
+              <View style={styles.meetingHeader}>
+                <Text style={styles.meetingTitle}>📍 Meeting Details</Text>
+                <IconButton
+                  icon="pencil"
+                  size={18}
+                  iconColor="#6200ee"
+                  onPress={() => {
+                    setMeetingLocation(reservation.meetingLocation || '');
+                    setMeetingTime(reservation.meetingTime ? new Date(reservation.meetingTime).toLocaleString() : '');
+                    setShowMeetingModal(true);
+                  }}
+                />
+              </View>
+              {reservation.meetingLocation ? (
+                <View style={styles.meetingRow}>
+                  <IconButton icon="map-marker" size={16} iconColor="#666" />
+                  <Text style={styles.meetingText}>{reservation.meetingLocation}</Text>
+                </View>
+              ) : (
+                <Text style={styles.meetingPlaceholder}>No location set yet</Text>
+              )}
+              {reservation.meetingTime ? (
+                <View style={styles.meetingRow}>
+                  <IconButton icon="clock" size={16} iconColor="#666" />
+                  <Text style={styles.meetingText}>{new Date(reservation.meetingTime).toLocaleString()}</Text>
+                </View>
+              ) : (
+                <Text style={styles.meetingPlaceholder}>No time set yet</Text>
+              )}
+              {!reservation.meetingLocation && !reservation.meetingTime && (
+                <Button
+                  mode="outlined"
+                  onPress={() => setShowMeetingModal(true)}
+                  style={styles.setMeetingBtn}
+                  icon="map-marker-plus"
+                  compact
+                >
+                  Set Meeting Details
+                </Button>
+              )}
+            </View>
+          </>
+        )}
 
         <Divider style={styles.divider} />
 
@@ -463,7 +778,38 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
               {isBuyer ? `Seller: ${otherUser.fullName}` : `Buyer: ${otherUser.fullName}`}
             </Text>
           </View>
-          <IconButton icon="chevron-right" size={24} iconColor="#999" />
+          <View style={styles.headerActions}>
+            <Menu
+              visible={showReportMenu}
+              onDismiss={() => setShowReportMenu(false)}
+              anchor={
+                <IconButton
+                  icon="dots-vertical"
+                  size={24}
+                  iconColor="#666"
+                  onPress={() => setShowReportMenu(true)}
+                />
+              }
+            >
+              <Menu.Item
+                onPress={() => {
+                  setShowReportMenu(false);
+                  setShowReportModal(true);
+                }}
+                title="Report User"
+                leadingIcon="flag"
+              />
+              <Menu.Item
+                onPress={() => {
+                  setShowReportMenu(false);
+                  navigation.navigate('UserProfile', { userId: otherUser.id });
+                }}
+                title="View Profile"
+                leadingIcon="account"
+              />
+            </Menu>
+            <IconButton icon="chevron-right" size={24} iconColor="#999" />
+          </View>
         </Surface>
       </TouchableOpacity>
 
@@ -483,10 +829,17 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
         </TouchableOpacity>
       )}
 
+      {/* Typing Indicator */}
+      {isOtherUserTyping && (
+        <View style={styles.typingIndicator}>
+          <Text style={styles.typingText}>{otherUser.fullName} is typing...</Text>
+        </View>
+      )}
+
       {/* Messages */}
       <FlatList
         ref={flatListRef}
-        data={currentChat.messages || []}
+        data={messages}
         renderItem={renderMessage}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.messagesList}
@@ -500,8 +853,9 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
           mode="flat"
           placeholder="Type a message..."
           value={messageText}
-          onChangeText={setMessageText}
+          onChangeText={handleTextChange}
           style={styles.input}
+          textColor="#000"
           underlineColor="transparent"
           activeUnderlineColor="transparent"
           multiline
@@ -539,6 +893,7 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
               onChangeText={setOfferPrice}
               keyboardType="decimal-pad"
               style={styles.offerInput}
+              textColor="#000"
               left={<TextInput.Affix text="€" />}
             />
 
@@ -561,6 +916,149 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
                 style={styles.modalBtn}
               >
                 Send Offer
+              </Button>
+            </View>
+          </Surface>
+        </View>
+      </Modal>
+
+      {/* Meeting Details Modal */}
+      <Modal
+        visible={showMeetingModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowMeetingModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <Surface style={styles.modalContent} elevation={5}>
+            <Text style={styles.modalTitle}>Set Meeting Details</Text>
+            <Text style={styles.modalSubtitle}>
+              Arrange where and when to meet for the exchange
+            </Text>
+
+            <TextInput
+              mode="outlined"
+              label="Meeting Location"
+              placeholder="e.g., Library entrance, Campus café..."
+              placeholderTextColor="#999"
+              value={meetingLocation}
+              onChangeText={setMeetingLocation}
+              style={styles.meetingInput}
+              textColor="#000"
+              left={<TextInput.Icon icon="map-marker" />}
+            />
+
+            <TextInput
+              mode="outlined"
+              label="Meeting Time"
+              placeholder="e.g., Tomorrow 2pm, Monday 10am..."
+              placeholderTextColor="#999"
+              value={meetingTime}
+              onChangeText={setMeetingTime}
+              style={styles.meetingInput}
+              textColor="#000"
+              left={<TextInput.Icon icon="clock" />}
+            />
+
+            <View style={styles.modalActions}>
+              <Button
+                mode="outlined"
+                onPress={() => {
+                  setShowMeetingModal(false);
+                  setMeetingLocation('');
+                  setMeetingTime('');
+                }}
+                style={styles.modalBtn}
+              >
+                Cancel
+              </Button>
+              <Button
+                mode="contained"
+                onPress={handleUpdateMeetingDetails}
+                loading={actionLoading}
+                disabled={actionLoading || (!meetingLocation.trim() && !meetingTime.trim())}
+                style={styles.modalBtn}
+              >
+                Save
+              </Button>
+            </View>
+          </Surface>
+        </View>
+      </Modal>
+
+      {/* Report User Modal */}
+      <Modal
+        visible={showReportModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowReportModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <Surface style={styles.modalContent} elevation={5}>
+            <Text style={styles.modalTitle}>Report User</Text>
+            <Text style={styles.modalSubtitle}>
+              Help us keep UniXchange safe. Why are you reporting {otherUser.fullName}?
+            </Text>
+
+            <ScrollView style={styles.reportReasonsList}>
+              {['Spam', 'Harassment', 'Inappropriate Content', 'Scam or Fraud', 'Other'].map((reason) => (
+                <TouchableOpacity
+                  key={reason}
+                  style={[
+                    styles.reportReasonItem,
+                    reportReason === reason && styles.reportReasonSelected,
+                  ]}
+                  onPress={() => setReportReason(reason)}
+                >
+                  <Text
+                    style={[
+                      styles.reportReasonText,
+                      reportReason === reason && styles.reportReasonTextSelected,
+                    ]}
+                  >
+                    {reason}
+                  </Text>
+                  {reportReason === reason && (
+                    <IconButton icon="check" size={18} iconColor="#6200ee" />
+                  )}
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+
+            <TextInput
+              mode="outlined"
+              label="Additional details (optional)"
+              placeholder="Tell us more about the issue..."
+              placeholderTextColor="#999"
+              value={reportDescription}
+              onChangeText={setReportDescription}
+              style={styles.reportDescInput}
+              textColor="#000"
+              multiline
+              numberOfLines={3}
+            />
+
+            <View style={styles.modalActions}>
+              <Button
+                mode="outlined"
+                onPress={() => {
+                  setShowReportModal(false);
+                  setReportReason('');
+                  setReportDescription('');
+                }}
+                style={styles.modalBtn}
+              >
+                Cancel
+              </Button>
+              <Button
+                mode="contained"
+                onPress={handleReportUser}
+                loading={actionLoading}
+                disabled={actionLoading || !reportReason}
+                style={[styles.modalBtn, styles.reportBtn]}
+                buttonColor="#C62828"
+              >
+                Submit Report
               </Button>
             </View>
           </Surface>
@@ -774,13 +1272,39 @@ const styles = StyleSheet.create({
   myMessageText: {
     color: '#fff',
   },
-  messageTime: {
+  messageFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginTop: 4,
+  },
+  messageTime: {
     fontSize: 11,
     color: '#888',
   },
   myMessageTime: {
     color: 'rgba(255,255,255,0.75)',
+  },
+  messageStatus: {
+    fontSize: 11,
+    marginLeft: 2,
+  },
+  readStatus: {
+    color: '#4FC3F7',
+  },
+  deliveredStatus: {
+    color: 'rgba(255,255,255,0.6)',
+  },
+
+  // Typing indicator
+  typingIndicator: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    backgroundColor: '#F5F5F5',
+  },
+  typingText: {
+    fontSize: 13,
+    color: '#666',
+    fontStyle: 'italic',
   },
 
   // Input
@@ -800,6 +1324,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     paddingHorizontal: 16,
     fontSize: 15,
+    color: '#000',
   },
   sendButton: {
     marginLeft: 4,
@@ -845,5 +1370,87 @@ const styles = StyleSheet.create({
   modalBtn: {
     flex: 1,
     borderRadius: 10,
+  },
+
+  // Header Actions
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  // Meeting Details
+  meetingDetails: {
+    marginBottom: 8,
+  },
+  meetingHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  meetingTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#1A1A1A',
+  },
+  meetingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  meetingText: {
+    fontSize: 14,
+    color: '#333',
+    flex: 1,
+  },
+  meetingPlaceholder: {
+    fontSize: 13,
+    color: '#999',
+    fontStyle: 'italic',
+    marginTop: 4,
+  },
+  setMeetingBtn: {
+    marginTop: 12,
+    borderRadius: 8,
+  },
+  meetingInput: {
+    marginBottom: 12,
+    backgroundColor: '#fff',
+  },
+
+  // Report Modal
+  reportReasonsList: {
+    maxHeight: 200,
+    marginBottom: 12,
+  },
+  reportReasonItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#E8E8E8',
+    marginBottom: 8,
+  },
+  reportReasonSelected: {
+    borderColor: '#6200ee',
+    backgroundColor: '#F3E5F5',
+  },
+  reportReasonText: {
+    fontSize: 15,
+    color: '#333',
+  },
+  reportReasonTextSelected: {
+    color: '#6200ee',
+    fontWeight: '600',
+  },
+  reportDescInput: {
+    marginBottom: 16,
+    backgroundColor: '#fff',
+    maxHeight: 100,
+  },
+  reportBtn: {
+    backgroundColor: '#C62828',
   },
 });

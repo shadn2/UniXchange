@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { getAccessToken } from '../api/client';
 import * as authAPI from '../api/auth';
+import socketService from '../services/socketService';
 
 interface User {
   id: string;
@@ -34,10 +35,14 @@ export const useAuthStore = create<AuthState>((set) => ({
   login: async (email, password) => {
     const response = await authAPI.login({ email, password });
     set({ user: response.user, isAuthenticated: true });
+    
+    // Reconnect socket with new auth token
+    await socketService.reconnect();
   },
   
   logout: async () => {
     await authAPI.logout();
+    socketService.disconnect();
     set({ user: null, isAuthenticated: false });
   },
   
@@ -47,6 +52,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       if (token) {
         const user = await authAPI.getCurrentUser();
         set({ user, isAuthenticated: true, isLoading: false });
+        
+        // Reconnect socket with existing token
+        await socketService.reconnect();
       } else {
         set({ user: null, isAuthenticated: false, isLoading: false });
       }

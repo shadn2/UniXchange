@@ -16,6 +16,7 @@ export type MainStackParamList = {
   CreateRating: {
     reservationId: string;
     targetUserId: string;
+    chatId: string;
   };
   UserProfile: { userId: string };
   MyReservations: undefined;

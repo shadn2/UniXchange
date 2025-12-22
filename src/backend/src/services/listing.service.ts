@@ -1,5 +1,6 @@
 import { PrismaClient, Prisma } from '../generated/prisma/client';
 import { CreateListingInput, UpdateListingInput, ListingQueryInput } from '../validators';
+import imageProcessingService from './image-processing.service';
 
 const prisma = new PrismaClient();
 
@@ -121,9 +122,16 @@ export class ListingService {
       throw new Error('Category not found');
     }
 
+    // Process images if provided
+    let processedImages = data.images;
+    if (data.images && data.images.length > 0) {
+      processedImages = await this.processListingImages(data.images);
+    }
+
     const listing = await prisma.listing.create({
       data: {
         ...data,
+        images: processedImages,
         sellerId,
       },
       include: {
@@ -140,6 +148,39 @@ export class ListingService {
     });
 
     return listing;
+  }
+
+  /**
+   * Process listing images - strips EXIF, resizes, generates thumbnails
+   */
+  private async processListingImages(images: string[]): Promise<string[]> {
+    const processedUrls: string[] = [];
+
+    for (const imageUrl of images) {
+      try {
+        // Only process base64 images
+        if (imageUrl.startsWith('data:image/')) {
+          const processed = await imageProcessingService.processBase64Image(imageUrl, 'listing');
+          // Store the medium size as the main image (good balance of quality and size)
+          const mediumImage = processed.sizes['medium'];
+          if (mediumImage) {
+            const base64Image = `data:image/${processed.format};base64,${mediumImage.buffer.toString('base64')}`;
+            processedUrls.push(base64Image);
+          } else {
+            // Fallback to original if medium not available
+            processedUrls.push(imageUrl);
+          }
+        } else {
+          // Keep URL-based images as-is (already hosted)
+          processedUrls.push(imageUrl);
+        }
+      } catch (error) {
+        console.error('Error processing image:', error);
+        // Skip invalid images
+      }
+    }
+
+    return processedUrls;
   }
 
   /**
@@ -170,9 +211,15 @@ export class ListingService {
       }
     }
 
+    // Process images if provided
+    let updateData = { ...data };
+    if (data.images && data.images.length > 0) {
+      updateData.images = await this.processListingImages(data.images);
+    }
+
     const updatedListing = await prisma.listing.update({
       where: { id },
-      data,
+      data: updateData,
       include: {
         seller: {
           select: {

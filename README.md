@@ -21,7 +21,7 @@
 - **Automated Testing** - Comprehensive test coverage for all backend endpoints
 - **CI/CD Pipeline** - Automated linting, testing, and security scans
 
-### Planned 🚧
+### Planned 
 - **Reports & Moderation** - User reporting system and admin review dashboard
 - **Safety Features** - Risk scoring and automated content moderation
 - **Image Processing** - Automatic resize, thumbnails, and EXIF stripping

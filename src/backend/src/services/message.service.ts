@@ -81,6 +81,62 @@ export class MessageService {
   }
 
   /**
+   * Get an existing chat for a listing (without creating it)
+   */
+  async getChat(listingId: string, buyerId: string) {
+    // Get the listing to find the seller
+    const listing = await prisma.listing.findUnique({
+      where: { id: listingId },
+      select: { sellerId: true },
+    });
+
+    if (!listing) {
+      throw new Error('Listing not found');
+    }
+
+    if (listing.sellerId === buyerId) {
+      throw new Error('You cannot chat with yourself about your own listing');
+    }
+
+    // Find existing chat (don't create)
+    const chat = await prisma.chat.findUnique({
+      where: {
+        listingId_buyerId: {
+          listingId,
+          buyerId,
+        },
+      },
+      include: {
+        listing: {
+          select: {
+            id: true,
+            title: true,
+            price: true,
+            images: true,
+            status: true,
+          },
+        },
+        buyer: {
+          select: {
+            id: true,
+            fullName: true,
+            profileImageUrl: true,
+          },
+        },
+        seller: {
+          select: {
+            id: true,
+            fullName: true,
+            profileImageUrl: true,
+          },
+        },
+      },
+    });
+
+    return chat; // Can be null if doesn't exist yet
+  }
+
+  /**
    * Get or create a chat for a listing
    */
   async getOrCreateChat(listingId: string, buyerId: string) {
