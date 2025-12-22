@@ -867,39 +867,44 @@ class AdminController {
       const days = parseInt(period as string);
       const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
-      // Get user growth data
+      // Get user growth data (using Prisma field mapping)
       const userGrowth = await prisma.$queryRaw<Array<{ date: Date; count: bigint }>>`
-        SELECT DATE(created_at) as date, COUNT(*) as count
+        SELECT DATE_TRUNC('day', "createdAt")::date as date, COUNT(*)::int as count
         FROM users
-        WHERE created_at >= ${startDate}
-        GROUP BY DATE(created_at)
+        WHERE "createdAt" >= ${startDate}
+        GROUP BY DATE_TRUNC('day', "createdAt")
         ORDER BY date
       `;
 
       // Get listing growth data
       const listingGrowth = await prisma.$queryRaw<Array<{ date: Date; count: bigint }>>`
-        SELECT DATE(created_at) as date, COUNT(*) as count
+        SELECT DATE_TRUNC('day', "createdAt")::date as date, COUNT(*)::int as count
         FROM listings
-        WHERE created_at >= ${startDate}
-        GROUP BY DATE(created_at)
+        WHERE "createdAt" >= ${startDate}
+        GROUP BY DATE_TRUNC('day', "createdAt")
         ORDER BY date
       `;
 
       // Get report trends
       const reportTrends = await prisma.$queryRaw<Array<{ date: Date; count: bigint }>>`
-        SELECT DATE(created_at) as date, COUNT(*) as count
+        SELECT DATE_TRUNC('day', "createdAt")::date as date, COUNT(*)::int as count
         FROM reports
-        WHERE created_at >= ${startDate}
-        GROUP BY DATE(created_at)
+        WHERE "createdAt" >= ${startDate}
+        GROUP BY DATE_TRUNC('day', "createdAt")
         ORDER BY date
       `;
 
-      // Get category distribution
+      // Get category distribution - filter out categories with no listings
       const categoryDistribution = await prisma.category.findMany({
         select: {
           name: true,
           _count: {
             select: { listings: true },
+          },
+        },
+        where: {
+          listings: {
+            some: {},
           },
         },
       });

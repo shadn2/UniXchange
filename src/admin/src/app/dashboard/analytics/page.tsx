@@ -29,26 +29,28 @@ import {
 
 export default function AnalyticsPage() {
   const [stats, setStats] = useState<any>(null);
-  const [reportTrends, setReportTrends] = useState<any[]>([]);
-  const [userGrowth, setUserGrowth] = useState<any[]>([]);
+  const [analytics, setAnalytics] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [statsRes] = await Promise.all([
+        const [statsRes, analyticsRes] = await Promise.all([
           statsApi.getDashboard(),
-          // TODO: Add these methods to statsApi
-          // statsApi.getReportTrends(30),
-          // statsApi.getUserGrowth(30),
+          statsApi.getAnalytics(30),
         ]);
 
-        if (statsRes.success) setStats(statsRes.data);
-        // Placeholder data for charts until backend methods are added
-        setReportTrends([]);
-        setUserGrowth([]);
-      } catch (error) {
+        if (statsRes.success) {
+          console.log('Dashboard stats:', statsRes.data);
+          setStats(statsRes.data);
+        }
+        if (analyticsRes.success) {
+          console.log('Analytics data:', analyticsRes.data);
+          setAnalytics(analyticsRes.data);
+        }
+      } catch (error: any) {
         console.error("Failed to fetch analytics:", error);
+        console.error("Error response:", error.response?.data);
       } finally {
         setIsLoading(false);
       }
@@ -56,36 +58,47 @@ export default function AnalyticsPage() {
     fetchData();
   }, []);
 
-  // Mock data for demo (replace with real API data)
-  const mockReportTrends = [
-    { date: "Mon", reports: 12 },
-    { date: "Tue", reports: 19 },
-    { date: "Wed", reports: 8 },
-    { date: "Thu", reports: 15 },
-    { date: "Fri", reports: 22 },
-    { date: "Sat", reports: 5 },
-    { date: "Sun", reports: 3 },
-  ];
+  // Format data for charts
+  const formatReportTrends = () => {
+    if (!analytics?.reportTrends || analytics.reportTrends.length === 0) return [];
+    return analytics.reportTrends.map((item: any) => ({
+      date: new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      reports: item.count,
+    }));
+  };
 
-  const mockUserGrowth = [
-    { date: "Week 1", users: 45 },
-    { date: "Week 2", users: 78 },
-    { date: "Week 3", users: 112 },
-    { date: "Week 4", users: 156 },
-  ];
+  const formatUserGrowth = () => {
+    if (!analytics?.userGrowth || analytics.userGrowth.length === 0) return [];
+    return analytics.userGrowth.map((item: any) => ({
+      date: new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      users: item.count,
+    }));
+  };
 
-  const mockReportTypes = [
-    { name: "User Reports", value: 45, color: "#3B82F6" },
-    { name: "Listing Reports", value: 30, color: "#10B981" },
-    { name: "Message Reports", value: 25, color: "#F59E0B" },
-  ];
+  const formatCategoryDistribution = () => {
+    if (!analytics?.categoryDistribution || analytics.categoryDistribution.length === 0) return [];
+    const colors = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+    return analytics.categoryDistribution.map((item: any, index: number) => ({
+      name: item.name,
+      value: item.count,
+      color: colors[index % colors.length],
+    }));
+  };
 
-  const mockActionTypes = [
-    { type: "Warnings", count: 45 },
-    { type: "Suspensions", count: 12 },
-    { type: "Content Removal", count: 28 },
-    { type: "Bans", count: 5 },
-  ];
+  const formatReportsByStatus = () => {
+    if (!analytics?.reportsByStatus || analytics.reportsByStatus.length === 0) return [];
+    const statusColors: any = {
+      PENDING: '#F59E0B',
+      UNDER_REVIEW: '#3B82F6',
+      RESOLVED: '#10B981',
+      DISMISSED: '#6B7280',
+    };
+    return analytics.reportsByStatus.map((item: any) => ({
+      status: item.status,
+      count: item.count,
+      color: statusColors[item.status] || '#6B7280',
+    }));
+  };
 
   if (isLoading) {
     return (
@@ -120,10 +133,10 @@ export default function AnalyticsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Total Users</p>
-                <p className="text-3xl font-bold">{stats?.totalUsers || 0}</p>
+                <p className="text-3xl font-bold">{stats?.users?.total || 0}</p>
                 <div className="flex items-center text-sm text-green-600 mt-1">
                   <TrendingUp className="h-4 w-4 mr-1" />
-                  +{stats?.newUsersToday || 0} today
+                  +{stats?.users?.recentSignups || 0} this week
                 </div>
               </div>
               <div className="p-3 rounded-full bg-blue-100">
@@ -138,9 +151,9 @@ export default function AnalyticsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Active Listings</p>
-                <p className="text-3xl font-bold">{stats?.activeListings || 0}</p>
+                <p className="text-3xl font-bold">{stats?.listings?.active || 0}</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {stats?.totalListings || 0} total
+                  {stats?.listings?.total || 0} total
                 </p>
               </div>
               <div className="p-3 rounded-full bg-green-100">
@@ -155,9 +168,9 @@ export default function AnalyticsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Pending Reports</p>
-                <p className="text-3xl font-bold">{stats?.pendingReports || 0}</p>
+                <p className="text-3xl font-bold">{stats?.reports?.pending || 0}</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {stats?.resolvedToday || 0} resolved today
+                  {stats?.reports?.recent || 0} this week
                 </p>
               </div>
               <div className="p-3 rounded-full bg-orange-100">
@@ -171,10 +184,10 @@ export default function AnalyticsPage() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Mod Actions Today</p>
-                <p className="text-3xl font-bold">{stats?.moderationActionsToday || 0}</p>
+                <p className="text-sm text-muted-foreground">Total Reports</p>
+                <p className="text-3xl font-bold">{stats?.reports?.total || 0}</p>
                 <p className="text-sm text-muted-foreground mt-1">
-                  moderation actions
+                  {stats?.moderation?.totalActions || 0} mod actions
                 </p>
               </div>
               <div className="p-3 rounded-full bg-purple-100">
@@ -192,26 +205,32 @@ export default function AnalyticsPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5" />
-              Report Trends (Last 7 Days)
+              Report Trends (Last 30 Days)
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={reportTrends.length > 0 ? reportTrends : mockReportTrends}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="date" className="text-xs" />
-                  <YAxis className="text-xs" />
-                  <Tooltip />
-                  <Line
-                    type="monotone"
-                    dataKey="reports"
-                    stroke="#3B82F6"
-                    strokeWidth={2}
-                    dot={{ fill: "#3B82F6" }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
+              {formatReportTrends().length === 0 ? (
+                <div className="flex items-center justify-center h-full">
+                  <p className="text-muted-foreground">No report data in the last 30 days</p>
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={formatReportTrends()}>
+                    <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                    <XAxis dataKey="date" className="text-xs" />
+                    <YAxis className="text-xs" />
+                    <Tooltip />
+                    <Line
+                      type="monotone"
+                      dataKey="reports"
+                      stroke="#3B82F6"
+                      strokeWidth={2}
+                      dot={{ fill: "#3B82F6" }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -221,70 +240,92 @@ export default function AnalyticsPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5" />
-              User Growth
+              User Growth (Last 30 Days)
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={userGrowth.length > 0 ? userGrowth : mockUserGrowth}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="date" className="text-xs" />
-                  <YAxis className="text-xs" />
-                  <Tooltip />
-                  <Bar dataKey="users" fill="#10B981" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+              {formatUserGrowth().length === 0 ? (
+                <div className="flex items-center justify-center h-full">
+                  <p className="text-muted-foreground">No user signups in the last 30 days</p>
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={formatUserGrowth()}>
+                    <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                    <XAxis dataKey="date" className="text-xs" />
+                    <YAxis className="text-xs" />
+                    <Tooltip />
+                    <Bar dataKey="users" fill="#10B981" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
             </div>
           </CardContent>
         </Card>
 
-        {/* Report Types Distribution */}
+        {/* Category Distribution */}
         <Card>
           <CardHeader>
-            <CardTitle>Report Types Distribution</CardTitle>
+            <CardTitle>Category Distribution</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={mockReportTypes}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={60}
-                    outerRadius={100}
-                    paddingAngle={5}
-                    dataKey="value"
-                    label={({ name, value }) => `${name}: ${value}%`}
-                  >
-                    {mockReportTypes.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
+              {formatCategoryDistribution().length === 0 ? (
+                <div className="flex items-center justify-center h-full">
+                  <p className="text-muted-foreground">No listings created yet</p>
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={formatCategoryDistribution()}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={100}
+                      paddingAngle={5}
+                      dataKey="value"
+                      label={({ name, value }) => `${name}: ${value}`}
+                    >
+                      {formatCategoryDistribution().map((entry: any, index: number) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              )}
             </div>
           </CardContent>
         </Card>
 
-        {/* Moderation Actions */}
+        {/* Reports by Status */}
         <Card>
           <CardHeader>
-            <CardTitle>Moderation Actions Breakdown</CardTitle>
+            <CardTitle>Reports by Status</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={mockActionTypes} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis type="number" className="text-xs" />
-                  <YAxis dataKey="type" type="category" className="text-xs" width={100} />
-                  <Tooltip />
-                  <Bar dataKey="count" fill="#8B5CF6" radius={[0, 4, 4, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+              {formatReportsByStatus().length === 0 ? (
+                <div className="flex items-center justify-center h-full">
+                  <p className="text-muted-foreground">No reports filed yet</p>
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={formatReportsByStatus()} layout="vertical">
+                    <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                    <XAxis type="number" className="text-xs" />
+                    <YAxis dataKey="status" type="category" className="text-xs" width={120} />
+                    <Tooltip />
+                    <Bar dataKey="count" radius={[0, 4, 4, 0]}>
+                      {formatReportsByStatus().map((entry: any, index: number) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
             </div>
           </CardContent>
         </Card>
