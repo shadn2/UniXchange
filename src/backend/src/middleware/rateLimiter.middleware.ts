@@ -21,8 +21,8 @@ export const createRateLimiter = (config: RateLimitConfig) => {
 
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      // Skip rate limiting if Redis is not connected (e.g., in tests)
-      if (redis.status !== 'ready') {
+      // Skip rate limiting in test mode only
+      if (process.env.NODE_ENV === 'test') {
         next();
         return;
       }

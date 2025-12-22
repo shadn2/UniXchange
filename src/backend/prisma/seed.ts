@@ -1,10 +1,12 @@
 import { PrismaClient } from '../src/generated/prisma/client';
+import bcrypt from 'bcrypt';
 import dotenv from 'dotenv';
 
 // Load environment variables
 dotenv.config();
 
 const prisma = new PrismaClient();
+const SALT_ROUNDS = 12;
 
 async function main() {
   console.log('🌱 Seeding database...\n');
@@ -62,6 +64,38 @@ async function main() {
     } else {
       console.log(`  ⏭️  Skipped: ${category.name} (already exists)`);
     }
+  }
+
+  // Seed initial super admin account
+  console.log('\n👤 Creating super admin account...');
+  
+  const adminEmail = process.env.ADMIN_EMAIL || 'admin@unixchange.com';
+  const adminPassword = process.env.ADMIN_PASSWORD || 'AdminPassword123!';
+  const adminName = process.env.ADMIN_NAME || 'Super Admin';
+
+  const existingAdmin = await prisma.user.findUnique({
+    where: { email: adminEmail },
+  });
+
+  if (!existingAdmin) {
+    const passwordHash = await bcrypt.hash(adminPassword, SALT_ROUNDS);
+    
+    await prisma.user.create({
+      data: {
+        email: adminEmail,
+        fullName: adminName,
+        passwordHash,
+        role: 'ADMIN',
+        verified: true, // Admin is pre-verified
+      },
+    });
+    
+    console.log(`  ✅ Created super admin account:`);
+    console.log(`     Email: ${adminEmail}`);
+    console.log(`     Password: ${adminPassword}`);
+    console.log(`     ⚠️  IMPORTANT: Change this password after first login!`);
+  } else {
+    console.log(`  ⏭️  Skipped: Admin account already exists (${adminEmail})`);
   }
 
   console.log('\n✨ Seeding complete!');
