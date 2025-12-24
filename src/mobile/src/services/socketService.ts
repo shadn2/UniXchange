@@ -67,6 +67,7 @@ type ReadReceiptCallback = (event: ReadReceiptEvent) => void;
 type DeliveryReceiptCallback = (event: DeliveryReceiptEvent) => void;
 type UserStatusCallback = (event: UserOnlineEvent) => void;
 type ReservationCallback = (event: ReservationUpdatedEvent) => void;
+type ReservationCancelledCallback = (event: { chatId: string; reservationId: string }) => void;
 type ConnectionCallback = () => void;
 type ErrorCallback = (error: { message: string }) => void;
 
@@ -80,6 +81,7 @@ class SocketService {
   private userOnlineCallbacks: Set<UserStatusCallback> = new Set();
   private userOfflineCallbacks: Set<UserStatusCallback> = new Set();
   private reservationCallbacks: Set<ReservationCallback> = new Set();
+  private reservationCancelledCallbacks: Set<ReservationCancelledCallback> = new Set();
   private connectCallbacks: Set<ConnectionCallback> = new Set();
   private disconnectCallbacks: Set<ConnectionCallback> = new Set();
   private errorCallbacks: Set<ErrorCallback> = new Set();
@@ -179,6 +181,10 @@ class SocketService {
     // Reservation events
     this.socket.on('reservation:updated', (event: ReservationUpdatedEvent) => {
       this.reservationCallbacks.forEach(cb => cb(event));
+    });
+
+    this.socket.on('reservation:cancelled', (event: { chatId: string; reservationId: string }) => {
+      this.reservationCancelledCallbacks.forEach(cb => cb(event));
     });
   }
 
@@ -283,6 +289,11 @@ class SocketService {
   onReservationUpdate(callback: ReservationCallback): () => void {
     this.reservationCallbacks.add(callback);
     return () => this.reservationCallbacks.delete(callback);
+  }
+
+  onReservationCancelled(callback: ReservationCancelledCallback): () => void {
+    this.reservationCancelledCallbacks.add(callback);
+    return () => this.reservationCancelledCallbacks.delete(callback);
   }
 
   onConnect(callback: ConnectionCallback): () => void {

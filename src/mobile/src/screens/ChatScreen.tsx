@@ -47,6 +47,7 @@ import {
   updateMeetingDetails,
 } from '../api/reservation';
 import { reportUser } from '../api/report';
+import { getMeetingLocations, MeetingLocation } from '../api/meetingLocation';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -84,10 +85,16 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
   const [offerPrice, setOfferPrice] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
 
+  // Confirmation modal state (for accept/decline/cancel)
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<'accept' | 'decline' | 'cancel' | 'complete' | null>(null);
+
   // Meeting spot state
   const [showMeetingModal, setShowMeetingModal] = useState(false);
   const [meetingLocation, setMeetingLocation] = useState('');
   const [meetingTime, setMeetingTime] = useState('');
+  const [meetingLocations, setMeetingLocations] = useState<MeetingLocation[]>([]);
+  const [isCustomLocation, setIsCustomLocation] = useState(false);
 
   // Report user state
   const [showReportMenu, setShowReportMenu] = useState(false);
@@ -114,6 +121,16 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
       setReservationLoading(false);
     }
   }, [chatId]);
+
+  const loadMeetingLocations = useCallback(async () => {
+    try {
+      const locations = await getMeetingLocations();
+      console.log('Loaded meeting locations:', locations);
+      setMeetingLocations(locations);
+    } catch (err) {
+      console.error('Failed to load meeting locations:', err);
+    }
+  }, []);
 
   // Sync messages from currentChat to local state
   useEffect(() => {
@@ -238,6 +255,14 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
       }
     });
 
+    // Listen for reservation cancellations
+    const unsubReservationCancelled = socketService.onReservationCancelled((event: { chatId: string; reservationId: string }) => {
+      if (event.chatId === chatId) {
+        console.log('Reservation cancelled via socket');
+        setReservation(null);
+      }
+    });
+
     // Mark existing unread messages as read when entering the chat
     setTimeout(() => {
       socketService.markAsRead(chatId);
@@ -254,12 +279,14 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
       unsubReadReceipt();
       unsubDeliveryReceipt();
       unsubReservation();
+      unsubReservationCancelled();
     };
   }, [chatId, user?.id]);
 
   useEffect(() => {
     loadChat();
     loadReservation();
+    loadMeetingLocations();
 
     // Reduced polling interval since we have real-time updates now
     pollingIntervalRef.current = setInterval(() => {
@@ -276,7 +303,7 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
         clearTimeout(typingTimeoutRef.current);
       }
     };
-  }, [chatId, loadChat, loadReservation, clearCurrentChat]);
+  }, [chatId, loadChat, loadReservation, loadMeetingLocations, clearCurrentChat]);
 
   useEffect(() => {
     if (messages && messages.length > 0) {
@@ -347,115 +374,127 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
       setShowOfferModal(false);
       setOfferPrice('');
       Alert.alert('Offer Sent! 🎉', 'The seller will be notified of your offer.');
-    } catch (err) {
-      Alert.alert('Error', err instanceof Error ? err.message : 'Failed to send offer');
+    } catch (err: any) {
+      console.error('Make offer error:', err);
+      const errorMessage = err?.response?.data?.message || err?.message || 'Failed to send offer';
+      Alert.alert('Error', errorMessage);
     } finally {
       setActionLoading(false);
     }
   };
 
+  // Show confirmation modal instead of Alert.alert (better web compatibility)
   const handleAcceptReservation = () => {
+    console.log('handleAcceptReservation called');
     if (!reservation) return;
-    Alert.alert(
-      'Accept Offer',
-      `Accept €${parseFloat(reservation.offeredPrice).toFixed(2)} for ${currentChat?.listing.title}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Accept',
-          onPress: async () => {
-            try {
-              setActionLoading(true);
-              const res = await acceptReservation(reservation.id);
-              setReservation(res);
-              Alert.alert('Offer Accepted! 🤝', 'You can now arrange a meeting with the buyer.');
-            } catch (err) {
-              Alert.alert('Error', err instanceof Error ? err.message : 'Failed to accept');
-            } finally {
-              setActionLoading(false);
-            }
-          },
-        },
-      ]
-    );
+    setConfirmAction('accept');
+    setShowConfirmModal(true);
   };
 
   const handleDeclineReservation = () => {
+    console.log('handleDeclineReservation called');
     if (!reservation) return;
-    Alert.alert(
-      'Decline Offer',
-      'Are you sure you want to decline this offer?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Decline',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              setActionLoading(true);
-              await declineReservation(reservation.id);
-              setReservation(null);
-            } catch (err) {
-              Alert.alert('Error', err instanceof Error ? err.message : 'Failed to decline');
-            } finally {
-              setActionLoading(false);
-            }
-          },
-        },
-      ]
-    );
-  };
-
-  const handleMarkComplete = () => {
-    if (!reservation) return;
-    Alert.alert(
-      'Mark as Complete',
-      'Confirm that the transaction has been completed?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Complete',
-          onPress: async () => {
-            try {
-              setActionLoading(true);
-              const res = await markComplete(reservation.id);
-              setReservation(res);
-              Alert.alert('Transaction Complete! ⭐', 'You can now leave a review for the other party.');
-            } catch (err) {
-              Alert.alert('Error', err instanceof Error ? err.message : 'Failed to complete');
-            } finally {
-              setActionLoading(false);
-            }
-          },
-        },
-      ]
-    );
+    setConfirmAction('decline');
+    setShowConfirmModal(true);
   };
 
   const handleCancelReservation = () => {
+    console.log('handleCancelReservation called');
     if (!reservation) return;
-    Alert.alert(
-      'Cancel Reservation',
-      'Are you sure you want to cancel this reservation?',
-      [
-        { text: 'No', style: 'cancel' },
-        {
-          text: 'Yes, Cancel',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              setActionLoading(true);
-              await cancelReservation(reservation.id);
-              setReservation(null);
-            } catch (err) {
-              Alert.alert('Error', err instanceof Error ? err.message : 'Failed to cancel');
-            } finally {
-              setActionLoading(false);
-            }
-          },
-        },
-      ]
-    );
+    setConfirmAction('cancel');
+    setShowConfirmModal(true);
+  };
+
+  const handleMarkCompleteAction = () => {
+    console.log('handleMarkCompleteAction called');
+    if (!reservation) return;
+    setConfirmAction('complete');
+    setShowConfirmModal(true);
+  };
+
+  // Execute the confirmed action
+  const executeConfirmedAction = async () => {
+    if (!reservation || !confirmAction) return;
+    
+    setShowConfirmModal(false);
+    setActionLoading(true);
+    
+    try {
+      switch (confirmAction) {
+        case 'accept':
+          console.log('Executing accept for reservation:', reservation.id);
+          const acceptedRes = await acceptReservation(reservation.id);
+          setReservation(acceptedRes);
+          Alert.alert('Offer Accepted! 🤝', 'You can now arrange a meeting with the buyer.');
+          break;
+          
+        case 'decline':
+          console.log('Executing decline for reservation:', reservation.id);
+          await declineReservation(reservation.id);
+          setReservation(null);
+          Alert.alert('Offer Declined', 'The buyer has been notified.');
+          break;
+          
+        case 'cancel':
+          console.log('Executing cancel for reservation:', reservation.id);
+          await cancelReservation(reservation.id);
+          setReservation(null);
+          Alert.alert('Offer Cancelled', 'The other party has been notified.');
+          break;
+          
+        case 'complete':
+          console.log('Executing complete for reservation:', reservation.id);
+          const completedRes = await markComplete(reservation.id);
+          setReservation(completedRes);
+          Alert.alert('Transaction Complete! ⭐', 'You can now leave a review for the other party.');
+          break;
+      }
+    } catch (err: any) {
+      console.error(`${confirmAction} reservation error:`, err);
+      const errorMessage = err?.response?.data?.message || err?.message || `Failed to ${confirmAction} offer`;
+      Alert.alert('Error', errorMessage);
+    } finally {
+      setActionLoading(false);
+      setConfirmAction(null);
+    }
+  };
+
+  // Get confirmation modal content based on action
+  const getConfirmModalContent = () => {
+    if (!reservation) return { title: '', message: '', confirmText: '', isDestructive: false };
+    
+    switch (confirmAction) {
+      case 'accept':
+        return {
+          title: 'Accept Offer',
+          message: `Accept €${parseFloat(reservation.offeredPrice).toFixed(2)} for ${currentChat?.listing.title}?`,
+          confirmText: 'Accept',
+          isDestructive: false,
+        };
+      case 'decline':
+        return {
+          title: 'Decline Offer',
+          message: 'Are you sure you want to decline this offer?',
+          confirmText: 'Decline',
+          isDestructive: true,
+        };
+      case 'cancel':
+        return {
+          title: 'Cancel Offer',
+          message: 'Are you sure you want to cancel this offer?',
+          confirmText: 'Yes, Cancel',
+          isDestructive: true,
+        };
+      case 'complete':
+        return {
+          title: 'Mark as Complete',
+          message: 'Confirm that the transaction has been completed?',
+          confirmText: 'Complete',
+          isDestructive: false,
+        };
+      default:
+        return { title: '', message: '', confirmText: '', isDestructive: false };
+    }
   };
 
   const handleRateUser = () => {
@@ -487,9 +526,12 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
       setShowMeetingModal(false);
       setMeetingLocation('');
       setMeetingTime('');
+      setIsCustomLocation(false);
       Alert.alert('Meeting Details Updated! 📍', 'The other party has been notified.');
-    } catch (err) {
-      Alert.alert('Error', err instanceof Error ? err.message : 'Failed to update meeting details');
+    } catch (err: any) {
+      console.error('Update meeting details error:', err);
+      const errorMessage = err?.response?.data?.message || err?.message || 'Failed to update meeting details';
+      Alert.alert('Error', errorMessage);
     } finally {
       setActionLoading(false);
     }
@@ -536,11 +578,19 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
         ]}
       >
         {!isMyMessage && (
-          <Avatar.Image
-            size={28}
-            source={{ uri: item.sender?.profileImageUrl || 'https://via.placeholder.com/28' }}
-            style={styles.avatar}
-          />
+          item.sender?.profileImageUrl ? (
+            <Avatar.Image
+              size={28}
+              source={{ uri: item.sender.profileImageUrl }}
+              style={styles.avatar}
+            />
+          ) : (
+            <Avatar.Icon
+              size={28}
+              icon="account"
+              style={styles.avatar}
+            />
+          )
         )}
 
         <View
@@ -576,11 +626,13 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
     if (!reservation) return null;
 
     const statusStyle = STATUS_COLORS[reservation.status];
+    // Use "Offer" for PENDING status, "Reservation" for accepted/completed
+    const cardTitle = reservation.status === 'PENDING' ? 'Offer' : 'Reservation';
 
     return (
       <Surface style={styles.reservationCard} elevation={2}>
         <View style={styles.reservationHeader}>
-          <Text style={styles.reservationTitle}>Reservation</Text>
+          <Text style={styles.reservationTitle}>{cardTitle}</Text>
           <Chip
             style={[styles.statusChip, { backgroundColor: statusStyle.bg }]}
             textStyle={[styles.statusText, { color: statusStyle.text }]}
@@ -698,7 +750,7 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
             <>
               <Button
                 mode="contained"
-                onPress={handleMarkComplete}
+                onPress={handleMarkCompleteAction}
                 loading={actionLoading}
                 disabled={actionLoading}
                 style={[styles.actionBtn, styles.completeBtn]}
@@ -765,10 +817,16 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
         onPress={() => navigation.navigate('ListingDetails', { listingId: currentChat.listing.id })}
       >
         <Surface style={styles.listingHeader} elevation={2}>
-          <Image
-            source={{ uri: currentChat.listing.images[0] || 'https://via.placeholder.com/60' }}
-            style={styles.listingImage}
-          />
+          {currentChat.listing.images[0] ? (
+            <Image
+              source={{ uri: currentChat.listing.images[0] }}
+              style={styles.listingImage}
+            />
+          ) : (
+            <View style={[styles.listingImage, styles.listingImagePlaceholder]}>
+              <Avatar.Icon size={40} icon="image" style={styles.listingPlaceholderIcon} />
+            </View>
+          )}
           <View style={styles.listingInfo}>
             <Text style={styles.listingTitle} numberOfLines={1}>
               {currentChat.listing.title}
@@ -872,6 +930,47 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
         />
       </Surface>
 
+      {/* Confirmation Modal (for accept/decline/cancel/complete) */}
+      <Modal
+        visible={showConfirmModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowConfirmModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <Surface style={styles.modalContent} elevation={5}>
+            <Text style={styles.modalTitle}>{getConfirmModalContent().title}</Text>
+            <Text style={styles.modalSubtitle}>{getConfirmModalContent().message}</Text>
+
+            <View style={styles.modalActions}>
+              <Button
+                mode="outlined"
+                onPress={() => {
+                  setShowConfirmModal(false);
+                  setConfirmAction(null);
+                }}
+                style={styles.modalBtn}
+              >
+                Cancel
+              </Button>
+              <Button
+                mode="contained"
+                onPress={executeConfirmedAction}
+                loading={actionLoading}
+                disabled={actionLoading}
+                style={[
+                  styles.modalBtn,
+                  getConfirmModalContent().isDestructive && styles.destructiveBtn
+                ]}
+                buttonColor={getConfirmModalContent().isDestructive ? '#C62828' : '#6200ee'}
+              >
+                {getConfirmModalContent().confirmText}
+              </Button>
+            </View>
+          </Surface>
+        </View>
+      </Modal>
+
       {/* Offer Modal */}
       <Modal
         visible={showOfferModal}
@@ -936,17 +1035,60 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
               Arrange where and when to meet for the exchange
             </Text>
 
-            <TextInput
-              mode="outlined"
-              label="Meeting Location"
-              placeholder="e.g., Library entrance, Campus café..."
-              placeholderTextColor="#999"
-              value={meetingLocation}
-              onChangeText={setMeetingLocation}
-              style={styles.meetingInput}
-              textColor="#000"
-              left={<TextInput.Icon icon="map-marker" />}
-            />
+            {/* Location Selection */}
+            <Text style={styles.locationSectionTitle}>Select Meeting Spot</Text>
+            <ScrollView 
+              horizontal 
+              showsHorizontalScrollIndicator={false}
+              style={styles.locationChipsContainer}
+              contentContainerStyle={styles.locationChipsContent}
+            >
+              {meetingLocations.map((loc) => (
+                <Chip
+                  key={loc.id}
+                  selected={meetingLocation === loc.name && !isCustomLocation}
+                  onPress={() => {
+                    setMeetingLocation(loc.name);
+                    setIsCustomLocation(false);
+                  }}
+                  style={[
+                    styles.locationChip,
+                    meetingLocation === loc.name && !isCustomLocation && styles.locationChipSelected
+                  ]}
+                  textStyle={meetingLocation === loc.name && !isCustomLocation ? styles.locationChipTextSelected : undefined}
+                  icon="map-marker"
+                >
+                  {loc.name}
+                </Chip>
+              ))}
+              <Chip
+                selected={isCustomLocation}
+                onPress={() => {
+                  setIsCustomLocation(true);
+                  setMeetingLocation('');
+                }}
+                style={[styles.locationChip, isCustomLocation && styles.locationChipSelected]}
+                textStyle={isCustomLocation ? styles.locationChipTextSelected : undefined}
+                icon="pencil"
+              >
+                Other
+              </Chip>
+            </ScrollView>
+
+            {/* Custom location input (shown when "Other" is selected) */}
+            {isCustomLocation && (
+              <TextInput
+                mode="outlined"
+                label="Custom Location"
+                placeholder="Enter your custom location..."
+                placeholderTextColor="#999"
+                value={meetingLocation}
+                onChangeText={setMeetingLocation}
+                style={styles.meetingInput}
+                textColor="#000"
+                left={<TextInput.Icon icon="map-marker" />}
+              />
+            )}
 
             <TextInput
               mode="outlined"
@@ -967,6 +1109,7 @@ export default function ChatScreen({ navigation, route }: ChatScreenProps) {
                   setShowMeetingModal(false);
                   setMeetingLocation('');
                   setMeetingTime('');
+                  setIsCustomLocation(false);
                 }}
                 style={styles.modalBtn}
               >
@@ -1100,6 +1243,13 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 10,
     backgroundColor: '#f0f0f0',
+  },
+  listingImagePlaceholder: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  listingPlaceholderIcon: {
+    backgroundColor: '#e0e0e0',
   },
   listingInfo: {
     flex: 1,
@@ -1371,6 +1521,9 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 10,
   },
+  destructiveBtn: {
+    // Destructive button styles
+  },
 
   // Header Actions
   headerActions: {
@@ -1415,6 +1568,31 @@ const styles = StyleSheet.create({
   meetingInput: {
     marginBottom: 12,
     backgroundColor: '#fff',
+  },
+  locationSectionTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 8,
+  },
+  locationChipsContainer: {
+    marginBottom: 16,
+    maxHeight: 50,
+  },
+  locationChipsContent: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingRight: 8,
+  },
+  locationChip: {
+    backgroundColor: '#f0f0f0',
+    marginRight: 4,
+  },
+  locationChipSelected: {
+    backgroundColor: '#6200ee',
+  },
+  locationChipTextSelected: {
+    color: '#fff',
   },
 
   // Report Modal

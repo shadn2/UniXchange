@@ -193,4 +193,36 @@ export const settingsApi = {
   },
 };
 
+// Meeting Locations API
+export const meetingLocationsApi = {
+  getAll: async () => {
+    const response = await api.get("/meeting-locations/all");
+    return response.data;
+  },
+  getActive: async () => {
+    const response = await api.get("/meeting-locations");
+    return response.data;
+  },
+  getById: async (id: string) => {
+    const response = await api.get(`/meeting-locations/${id}`);
+    return response.data;
+  },
+  create: async (data: { name: string; description?: string; address?: string; isActive?: boolean; sortOrder?: number }) => {
+    const response = await api.post("/meeting-locations", data);
+    return response.data;
+  },
+  update: async (id: string, data: { name?: string; description?: string | null; address?: string | null; isActive?: boolean; sortOrder?: number }) => {
+    const response = await api.put(`/meeting-locations/${id}`, data);
+    return response.data;
+  },
+  delete: async (id: string) => {
+    const response = await api.delete(`/meeting-locations/${id}`);
+    return response.data;
+  },
+  reorder: async (locations: { id: string; sortOrder: number }[]) => {
+    const response = await api.patch("/meeting-locations/reorder", { locations });
+    return response.data;
+  },
+};
+
 export default api;

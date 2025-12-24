@@ -19,7 +19,7 @@ export interface Report {
   type: "USER" | "LISTING" | "MESSAGE";
   reason: string;
   description?: string;
-  status: "PENDING" | "UNDER_REVIEW" | "RESOLVED" | "DISMISSED" | "ESCALATED";
+  status: "PENDING" | "REVIEWING" | "RESOLVED" | "DISMISSED" | "ESCALATED";
   priority: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
   riskScore: number;
   reporterId: string;
@@ -98,4 +98,15 @@ export interface PaginatedResponse<T> {
     total: number;
     totalPages: number;
   };
+}
+
+export interface MeetingLocation {
+  id: string;
+  name: string;
+  description?: string | null;
+  address?: string | null;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
 }

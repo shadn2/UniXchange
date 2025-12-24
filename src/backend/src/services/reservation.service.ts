@@ -335,10 +335,9 @@ class ReservationService {
       throw new Error('Completed reservations cannot be cancelled');
     }
 
-    // Update reservation status
-    await prisma.reservation.update({
+    // Delete the cancelled reservation to allow buyer to make new offers
+    await prisma.reservation.delete({
       where: { id: reservationId },
-      data: { status: 'CANCELLED' },
     });
 
     // Restore listing to active if it was reserved
@@ -360,6 +359,22 @@ class ReservationService {
         type: 'reservation_cancelled',
       },
     });
+
+    // Emit socket event to clear reservation on frontend
+    try {
+      const io = getIO();
+      const chatId = reservation.chatId;
+      io.to(`chat:${chatId}`).emit('reservation:cancelled', {
+        chatId,
+        reservationId,
+      });
+      io.to(`user:${otherUserId}`).emit('reservation:cancelled', {
+        chatId,
+        reservationId,
+      });
+    } catch (socketErr) {
+      console.error('Failed to emit reservation cancelled:', socketErr);
+    }
 
     return { success: true };
   }

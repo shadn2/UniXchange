@@ -10,6 +10,7 @@ import reportRoutes from './report.routes';
 import moderationRoutes from './moderation.routes';
 import adminRoutes from './admin.routes';
 import safetyRoutes from './safety.routes';
+import meetingLocationRoutes from './meeting-location.routes';
 
 const router = Router();
 
@@ -25,5 +26,6 @@ router.use('/reports', reportRoutes);
 router.use('/moderation', moderationRoutes);
 router.use('/admin', adminRoutes);
 router.use('/safety', safetyRoutes);
+router.use('/meeting-locations', meetingLocationRoutes);
 
 export default router;

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, FlatList, RefreshControl, TouchableOpacity, Image } from 'react-native';
-import { Text, Badge, ActivityIndicator, Surface, IconButton } from 'react-native-paper';
+import { Text, Badge, ActivityIndicator, Surface, IconButton, Avatar } from 'react-native-paper';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { MainStackParamList } from '../navigation/types';
 import { useMessageStore } from '../store';
@@ -53,10 +53,18 @@ export default function ConversationsScreen({ navigation }: ConversationsScreenP
         onPress={() => navigation.navigate('Chat', { chatId: item.id })}
       >
         <Surface style={[styles.conversationCard, hasUnread && styles.unreadCard]} elevation={1}>
-          <Image
-            source={{ uri: otherUser.profileImageUrl || 'https://via.placeholder.com/50' }}
-            style={styles.avatar}
-          />
+          {otherUser.profileImageUrl ? (
+            <Image
+              source={{ uri: otherUser.profileImageUrl }}
+              style={styles.avatar}
+            />
+          ) : (
+            <Avatar.Icon
+              size={50}
+              icon="account"
+              style={styles.avatarIcon}
+            />
+          )}
           
           <View style={styles.conversationInfo}>
             <View style={styles.topRow}>
@@ -201,6 +209,9 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 26,
     backgroundColor: '#f0f0f0',
+  },
+  avatarIcon: {
+    backgroundColor: '#6200ee',
   },
   conversationInfo: {
     flex: 1,

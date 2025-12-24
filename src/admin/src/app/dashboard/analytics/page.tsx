@@ -89,7 +89,7 @@ export default function AnalyticsPage() {
     if (!analytics?.reportsByStatus || analytics.reportsByStatus.length === 0) return [];
     const statusColors: any = {
       PENDING: '#F59E0B',
-      UNDER_REVIEW: '#3B82F6',
+      REVIEWING: '#3B82F6',
       RESOLVED: '#10B981',
       DISMISSED: '#6B7280',
     };

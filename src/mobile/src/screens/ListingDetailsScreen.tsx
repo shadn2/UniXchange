@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, Image, Alert } from 'react-native';
+import { View, StyleSheet, ScrollView, Image, Alert, Platform, Dimensions } from 'react-native';
 import {
   Text,
   Card,
@@ -275,6 +275,11 @@ export default function ListingDetailsScreen({
   );
 }
 
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const isWeb = Platform.OS === 'web';
+// On web, constrain content width for better appearance
+const MAX_CONTENT_WIDTH = 600;
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -282,6 +287,11 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     paddingTop: 90,
+    ...(isWeb && {
+      maxWidth: MAX_CONTENT_WIDTH,
+      alignSelf: 'center',
+      width: '100%',
+    }),
   },
   loadingContainer: {
     flex: 1,
@@ -295,8 +305,8 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     width: '100%',
-    aspectRatio: 1,
-    maxHeight: 400,
+    aspectRatio: isWeb ? 16/10 : 1,
+    maxHeight: isWeb ? 300 : 400,
     backgroundColor: '#000',
     position: 'relative',
   },

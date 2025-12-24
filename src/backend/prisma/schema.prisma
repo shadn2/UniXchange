@@ -262,6 +262,21 @@ model ModerationAction {
   @@map("moderation_actions")
 }
 
+// Admin-managed meeting locations for safe meetups
+model MeetingLocation {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  address     String?
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)  // For custom ordering
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive])
+  @@map("meeting_locations")
+}
+
 enum ListingStatus {
   ACTIVE
   RESERVED

@@ -14,6 +14,7 @@ import {
   Surface,
   ActivityIndicator,
   IconButton,
+  Avatar,
 } from 'react-native-paper';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
@@ -126,10 +127,18 @@ export default function CreateRatingScreen({ navigation, route }: Props) {
       <Surface style={styles.card} elevation={2}>
         {/* Header */}
         <View style={styles.header}>
-          <Image
-            source={{ uri: targetUser?.profileImageUrl || 'https://via.placeholder.com/80' }}
-            style={styles.avatar}
-          />
+          {targetUser?.profileImageUrl ? (
+            <Image
+              source={{ uri: targetUser.profileImageUrl }}
+              style={styles.avatar}
+            />
+          ) : (
+            <Avatar.Icon
+              size={80}
+              icon="account"
+              style={styles.avatarIcon}
+            />
+          )}
           <Text style={styles.userName}>{targetUser?.fullName || 'User'}</Text>
           {listingTitle && (
             <Text style={styles.listingInfo}>for "{listingTitle}"</Text>
@@ -208,6 +217,10 @@ const styles = StyleSheet.create({
     height: 80,
     borderRadius: 40,
     backgroundColor: '#f0f0f0',
+    marginBottom: 12,
+  },
+  avatarIcon: {
+    backgroundColor: '#6200ee',
     marginBottom: 12,
   },
   userName: {

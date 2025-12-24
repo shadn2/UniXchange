@@ -192,7 +192,7 @@ export default function ReportsPage() {
               <SelectContent>
                 <SelectItem value="all">All Status</SelectItem>
                 <SelectItem value="PENDING">Pending</SelectItem>
-                <SelectItem value="UNDER_REVIEW">Under Review</SelectItem>
+                <SelectItem value="REVIEWING">Under Review</SelectItem>
                 <SelectItem value="RESOLVED">Resolved</SelectItem>
                 <SelectItem value="DISMISSED">Dismissed</SelectItem>
                 <SelectItem value="ESCALATED">Escalated</SelectItem>
@@ -315,7 +315,7 @@ export default function ReportsPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem
-                            onClick={() => handleStatusChange(report.id, "UNDER_REVIEW")}
+                            onClick={() => handleStatusChange(report.id, "REVIEWING")}
                             className="text-blue-600"
                           >
                             <Eye className="mr-2 h-4 w-4" />

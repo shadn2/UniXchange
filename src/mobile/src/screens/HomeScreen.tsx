@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Image, Dimensions } from 'react-native';
 import { Text, Surface, Avatar, IconButton } from 'react-native-paper';
 import { useAuthStore } from '../store/authStore';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { MainStackParamList } from '../navigation/types';
+import { getMyProfile, UserStats } from '../api/user';
+import { useFocusEffect } from '@react-navigation/native';
+import socketService from '../services/socketService';
 
 const { width } = Dimensions.get('window');
 
@@ -36,6 +39,35 @@ const QuickActionCard = ({ icon, label, description, color, onPress }: QuickActi
 
 export default function HomeScreen({ navigation }: HomeScreenProps) {
   const { user, logout } = useAuthStore();
+  const [stats, setStats] = useState<UserStats | null>(null);
+
+  const loadStats = async () => {
+    try {
+      const data = await getMyProfile();
+      setStats(data.stats);
+    } catch (err) {
+      console.error('Failed to load stats:', err);
+    }
+  };
+
+  // Reload stats when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      loadStats();
+    }, [])
+  );
+
+  // Listen for new messages via socket to update unread count
+  useEffect(() => {
+    const unsubMessage = socketService.onMessage(() => {
+      // Reload stats when a new message arrives
+      loadStats();
+    });
+
+    return () => {
+      unsubMessage();
+    };
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -84,18 +116,22 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         </View>
       </Surface>
 
-      {/* Quick Stats (Optional - can be removed) */}
+      {/* Quick Stats */}
       <View style={styles.statsRow}>
+        <TouchableOpacity onPress={() => navigation.navigate('Listings')} activeOpacity={0.7}>
+          <Surface style={styles.statCard} elevation={1}>
+            <Text style={styles.statNumber}>{stats?.listingsCount ?? 0}</Text>
+            <Text style={styles.statLabel}>My Listings</Text>
+          </Surface>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate('Conversations')} activeOpacity={0.7}>
+          <Surface style={styles.statCard} elevation={1}>
+            <Text style={styles.statNumber}>{stats?.unreadMessagesCount ?? 0}</Text>
+            <Text style={styles.statLabel}>Messages</Text>
+          </Surface>
+        </TouchableOpacity>
         <Surface style={styles.statCard} elevation={1}>
-          <Text style={styles.statNumber}>0</Text>
-          <Text style={styles.statLabel}>My Listings</Text>
-        </Surface>
-        <Surface style={styles.statCard} elevation={1}>
-          <Text style={styles.statNumber}>0</Text>
-          <Text style={styles.statLabel}>Messages</Text>
-        </Surface>
-        <Surface style={styles.statCard} elevation={1}>
-          <Text style={styles.statNumber}>0</Text>
+          <Text style={styles.statNumber}>{stats?.soldCount ?? 0}</Text>
           <Text style={styles.statLabel}>Sold</Text>
         </Surface>
       </View>

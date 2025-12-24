@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Platform } from 'react-native';
+import { Platform, Alert } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 // Base API URL - Android emulator uses 10.0.2.2 to access host machine's localhost
@@ -131,11 +131,30 @@ apiClient.interceptors.response.use(
         const refreshToken = await getRefreshToken();
         if (!refreshToken) {
           // No refresh token, user needs to login
+          console.log('No refresh token available - clearing auth');
           await clearTokens();
-          throw error;
+          
+          // Show alert and reload app
+          Alert.alert(
+            'Session Expired',
+            'Your session has expired. Please login again.',
+            [
+              {
+                text: 'OK',
+                onPress: () => {
+                  // Clear auth and force app to show login screen
+                  if (typeof window !== 'undefined' && window.location) {
+                    window.location.reload();
+                  }
+                }
+              }
+            ]
+          );
+          throw new Error('Session expired. Please login again.');
         }
 
         // Try to refresh the access token
+        console.log('Attempting to refresh access token...');
         const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
           refreshToken,
         });
@@ -143,14 +162,32 @@ apiClient.interceptors.response.use(
         const { accessToken } = response.data;
         // Store the new access token using our helper function
         await storeTokens(accessToken, refreshToken);
+        console.log('Access token refreshed successfully');
 
         // Retry the original request with new token
         originalRequest.headers.Authorization = `Bearer ${accessToken}`;
         return apiClient(originalRequest);
       } catch (refreshError) {
-        // Refresh failed, clear tokens and throw error
+        // Refresh failed, clear tokens and show alert
+        console.error('Token refresh failed:', refreshError);
         await clearTokens();
-        throw refreshError;
+        
+        Alert.alert(
+          'Session Expired',
+          'Your session has expired. Please login again.',
+          [
+            {
+              text: 'OK',
+              onPress: () => {
+                // Force app to show login screen
+                if (typeof window !== 'undefined' && window.location) {
+                  window.location.reload();
+                }
+              }
+            }
+          ]
+        );
+        throw new Error('Session expired. Please login again.');
       }
     }
 

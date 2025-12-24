@@ -16,6 +16,7 @@ import {
   LogOut,
   ChevronLeft,
   Menu,
+  MapPin,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -36,6 +37,7 @@ const navigation = [
   { name: "Review Queue", href: "/dashboard/reports", icon: Flag },
   { name: "Users", href: "/dashboard/users", icon: Users },
   { name: "Listings", href: "/dashboard/listings", icon: Package },
+  { name: "Meeting Spots", href: "/dashboard/meeting-locations", icon: MapPin, adminOnly: true },
   { name: "Moderation", href: "/dashboard/moderation", icon: Shield },
   { name: "Admin Team", href: "/dashboard/admins", icon: UserCog, adminOnly: true },
   { name: "Analytics", href: "/dashboard/analytics", icon: BarChart3 },

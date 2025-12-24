@@ -79,19 +79,41 @@ export const updateUserProfile = async (
  * Get user statistics (for profile display)
  */
 export const getUserStats = async (userId: string) => {
-  const [listingsCount, ratingsCount, avgRating] = await Promise.all([
+  const [listingsCount, ratingsCount, avgRating, soldCount, unreadMessagesCount] = await Promise.all([
     prisma.listing.count({ where: { sellerId: userId } }),
     prisma.rating.count({ where: { ratedUserId: userId } }),
     prisma.rating.aggregate({
       where: { ratedUserId: userId },
       _avg: { score: true },
     }),
+    // Count completed reservations where user was the seller
+    prisma.reservation.count({ 
+      where: { 
+        sellerId: userId,
+        status: 'COMPLETED'
+      } 
+    }),
+    // Count unread messages
+    prisma.message.count({
+      where: {
+        chat: {
+          OR: [
+            { buyerId: userId },
+            { sellerId: userId }
+          ]
+        },
+        senderId: { not: userId },
+        read: false
+      }
+    })
   ]);
 
   return {
     listingsCount,
     ratingsCount,
     averageRating: avgRating._avg.score ? Number(avgRating._avg.score) : null,
+    soldCount,
+    unreadMessagesCount,
   };
 };
 

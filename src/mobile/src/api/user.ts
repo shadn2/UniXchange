@@ -23,6 +23,8 @@ export interface UserStats {
   listingsCount: number;
   ratingsCount: number;
   averageRating: number | null;
+  soldCount: number;
+  unreadMessagesCount: number;
 }
 
 /**

@@ -6,6 +6,7 @@ import * as Notifications from 'expo-notifications';
 import RootNavigator from './src/navigation';
 import { useAuthStore } from './src/store/authStore';
 import pushNotificationService from './src/services/pushNotifications';
+import socketService from './src/services/socketService';
 import client from './src/api/client';
 
 export default function App() {
@@ -30,7 +31,23 @@ export default function App() {
   useEffect(() => {
     if (user) {
       registerForPushNotifications();
+      // Connect socket when user is logged in for real-time updates
+      socketService.connect().then(() => {
+        console.log('Socket connected for user:', user.id);
+      }).catch(err => {
+        console.error('Failed to connect socket:', err);
+      });
+    } else {
+      // Disconnect socket when user logs out
+      socketService.disconnect();
     }
+    
+    return () => {
+      // Clean up socket on unmount
+      if (!user) {
+        socketService.disconnect();
+      }
+    };
   }, [user]);
 
   const initializeApp = async () => {
